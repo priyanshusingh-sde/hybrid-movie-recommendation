@@ -1,0 +1,895 @@
+{
+  "descriptive_only": true,
+  "dataset": "ml-20m (processed)",
+  "elapsed_seconds": 5.89,
+  "overview": {
+    "n_ratings": 20000263,
+    "n_users": 138493,
+    "n_catalog_movies": 27278,
+    "n_rated_movies": 26744,
+    "n_unrated_movies": 534,
+    "n_tags": 465052,
+    "n_unique_tags": 34975,
+    "global_mean": 3.5255,
+    "global_std": 1.052,
+    "global_median": 3.5,
+    "denom_catalog": 3777812054,
+    "density_catalog_pct": 0.5294,
+    "sparsity_catalog_pct": 99.4706,
+    "denom_rated": 3703856792,
+    "density_rated_pct": 0.54,
+    "sparsity_rated_pct": 99.46,
+    "user_min": 20,
+    "user_median": 68,
+    "user_mean": 144.41,
+    "user_p90": 334.0,
+    "user_max": 9254,
+    "movie_rated_min": 1,
+    "movie_rated_median": 18,
+    "movie_rated_mean": 747.84,
+    "movie_rated_p90": 1305.7,
+    "movie_rated_max": 67310,
+    "movies_with_1_rating": 3972,
+    "movies_lt_10_ratings": 11293,
+    "top_1pct_movies_share_pct": 33.48,
+    "top_5pct_movies_share_pct": 71.41,
+    "top_10pct_movies_share_pct": 86.05,
+    "top_20pct_movies_share_pct": 95.38,
+    "top_10pct_users_share_pct": 45.76,
+    "top_20pct_users_share_pct": 63.21,
+    "prior_m_for_genre_shrinkage": 10000.0
+  },
+  "rating_distribution": {
+    "0.5": {
+      "count": 239125,
+      "pct": 1.196
+    },
+    "1.0": {
+      "count": 680732,
+      "pct": 3.404
+    },
+    "1.5": {
+      "count": 279252,
+      "pct": 1.396
+    },
+    "2.0": {
+      "count": 1430997,
+      "pct": 7.155
+    },
+    "2.5": {
+      "count": 883398,
+      "pct": 4.417
+    },
+    "3.0": {
+      "count": 4291193,
+      "pct": 21.456
+    },
+    "3.5": {
+      "count": 2200156,
+      "pct": 11.001
+    },
+    "4.0": {
+      "count": 5561926,
+      "pct": 27.809
+    },
+    "4.5": {
+      "count": 1534824,
+      "pct": 7.674
+    },
+    "5.0": {
+      "count": 2898660,
+      "pct": 14.493
+    }
+  },
+  "yearly_ratings": [
+    {
+      "year": 1995,
+      "count": 4,
+      "mean": 3.75,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 1996,
+      "count": 1612609,
+      "mean": 3.5454,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 1997,
+      "count": 700982,
+      "mean": 3.5885,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 1998,
+      "count": 308070,
+      "mean": 3.5125,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 1999,
+      "count": 1198384,
+      "mean": 3.6163,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 2000,
+      "count": 1953659,
+      "mean": 3.5761,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 2001,
+      "count": 1186125,
+      "mean": 3.5338,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 2002,
+      "count": 869719,
+      "mean": 3.4827,
+      "half_star_pct": 0.0
+    },
+    {
+      "year": 2003,
+      "count": 1035878,
+      "mean": 3.4748,
+      "half_star_pct": 29.09
+    },
+    {
+      "year": 2004,
+      "count": 1170049,
+      "mean": 3.4296,
+      "half_star_pct": 44.29
+    },
+    {
+      "year": 2005,
+      "count": 1803158,
+      "mean": 3.434,
+      "half_star_pct": 44.27
+    },
+    {
+      "year": 2006,
+      "count": 1171836,
+      "mean": 3.4632,
+      "half_star_pct": 43.52
+    },
+    {
+      "year": 2007,
+      "count": 1053430,
+      "mean": 3.4717,
+      "half_star_pct": 43.56
+    },
+    {
+      "year": 2008,
+      "count": 1158777,
+      "mean": 3.539,
+      "half_star_pct": 43.74
+    },
+    {
+      "year": 2009,
+      "count": 930036,
+      "mean": 3.5086,
+      "half_star_pct": 43.47
+    },
+    {
+      "year": 2010,
+      "count": 903691,
+      "mean": 3.5334,
+      "half_star_pct": 43.54
+    },
+    {
+      "year": 2011,
+      "count": 766366,
+      "mean": 3.5622,
+      "half_star_pct": 43.37
+    },
+    {
+      "year": 2012,
+      "count": 731389,
+      "mean": 3.6098,
+      "half_star_pct": 42.67
+    },
+    {
+      "year": 2013,
+      "count": 599327,
+      "mean": 3.6448,
+      "half_star_pct": 41.96
+    },
+    {
+      "year": 2014,
+      "count": 562888,
+      "mean": 3.6077,
+      "half_star_pct": 41.65
+    },
+    {
+      "year": 2015,
+      "count": 283886,
+      "mean": 3.4998,
+      "half_star_pct": 40.52
+    }
+  ],
+  "genre_shrunk_means": [
+    {
+      "genre": "Film-Noir",
+      "movie_count": 330,
+      "rating_count": 216689,
+      "raw_mean": 3.9654,
+      "shrunk_mean": 3.946
+    },
+    {
+      "genre": "War",
+      "movie_count": 1194,
+      "rating_count": 1048618,
+      "raw_mean": 3.8095,
+      "shrunk_mean": 3.8068
+    },
+    {
+      "genre": "Documentary",
+      "movie_count": 2471,
+      "rating_count": 244619,
+      "raw_mean": 3.7397,
+      "shrunk_mean": 3.7313
+    },
+    {
+      "genre": "Drama",
+      "movie_count": 13344,
+      "rating_count": 8857853,
+      "raw_mean": 3.6743,
+      "shrunk_mean": 3.6741
+    },
+    {
+      "genre": "Crime",
+      "movie_count": 2939,
+      "rating_count": 3298335,
+      "raw_mean": 3.6745,
+      "shrunk_mean": 3.6741
+    },
+    {
+      "genre": "Mystery",
+      "movie_count": 1514,
+      "rating_count": 1557282,
+      "raw_mean": 3.6635,
+      "shrunk_mean": 3.6626
+    },
+    {
+      "genre": "IMAX",
+      "movie_count": 196,
+      "rating_count": 492366,
+      "raw_mean": 3.6559,
+      "shrunk_mean": 3.6533
+    },
+    {
+      "genre": "Animation",
+      "movie_count": 1027,
+      "rating_count": 1140476,
+      "raw_mean": 3.6175,
+      "shrunk_mean": 3.6167
+    },
+    {
+      "genre": "Western",
+      "movie_count": 676,
+      "rating_count": 423714,
+      "raw_mean": 3.5705,
+      "shrunk_mean": 3.5695
+    },
+    {
+      "genre": "Musical",
+      "movie_count": 1036,
+      "rating_count": 870915,
+      "raw_mean": 3.5581,
+      "shrunk_mean": 3.5577
+    },
+    {
+      "genre": "Romance",
+      "movie_count": 4127,
+      "rating_count": 3802002,
+      "raw_mean": 3.5418,
+      "shrunk_mean": 3.5418
+    },
+    {
+      "genre": "unknown",
+      "movie_count": 246,
+      "rating_count": 361,
+      "raw_mean": 3.0069,
+      "shrunk_mean": 3.5075
+    },
+    {
+      "genre": "Thriller",
+      "movie_count": 4178,
+      "rating_count": 5313506,
+      "raw_mean": 3.5071,
+      "shrunk_mean": 3.5071
+    },
+    {
+      "genre": "Fantasy",
+      "movie_count": 1412,
+      "rating_count": 2111403,
+      "raw_mean": 3.5059,
+      "shrunk_mean": 3.506
+    },
+    {
+      "genre": "Adventure",
+      "movie_count": 2329,
+      "rating_count": 4380351,
+      "raw_mean": 3.5019,
+      "shrunk_mean": 3.5019
+    },
+    {
+      "genre": "Action",
+      "movie_count": 3520,
+      "rating_count": 5614208,
+      "raw_mean": 3.4439,
+      "shrunk_mean": 3.444
+    },
+    {
+      "genre": "Sci-Fi",
+      "movie_count": 1743,
+      "rating_count": 3150141,
+      "raw_mean": 3.4368,
+      "shrunk_mean": 3.4371
+    },
+    {
+      "genre": "Comedy",
+      "movie_count": 8374,
+      "rating_count": 7502234,
+      "raw_mean": 3.426,
+      "shrunk_mean": 3.4261
+    },
+    {
+      "genre": "Children",
+      "movie_count": 1139,
+      "rating_count": 1669249,
+      "raw_mean": 3.4081,
+      "shrunk_mean": 3.4088
+    },
+    {
+      "genre": "Horror",
+      "movie_count": 2611,
+      "rating_count": 1482737,
+      "raw_mean": 3.2772,
+      "shrunk_mean": 3.2789
+    }
+  ],
+  "genre_by_rating_year": {
+    "years": [
+      1996,
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015
+    ],
+    "means": {
+      "Drama": [
+        3.7034,
+        3.7184,
+        3.6719,
+        3.7602,
+        3.7288,
+        3.6881,
+        3.6418,
+        3.6241,
+        3.5909,
+        3.5971,
+        3.6166,
+        3.6284,
+        3.6762,
+        3.655,
+        3.6667,
+        3.6938,
+        3.7286,
+        3.7578,
+        3.7336,
+        3.6411
+      ],
+      "Comedy": [
+        3.4174,
+        3.4886,
+        3.4327,
+        3.5566,
+        3.5138,
+        3.4609,
+        3.3986,
+        3.3995,
+        3.3427,
+        3.3346,
+        3.3593,
+        3.3512,
+        3.4229,
+        3.3886,
+        3.4178,
+        3.4452,
+        3.4864,
+        3.5232,
+        3.4934,
+        3.358
+      ],
+      "Action": [
+        3.4372,
+        3.5411,
+        3.4387,
+        3.4525,
+        3.4732,
+        3.4609,
+        3.3971,
+        3.3622,
+        3.3281,
+        3.3281,
+        3.368,
+        3.3891,
+        3.4866,
+        3.4513,
+        3.4936,
+        3.5273,
+        3.5847,
+        3.6187,
+        3.5597,
+        3.4527
+      ],
+      "Thriller": [
+        3.597,
+        3.5253,
+        3.4549,
+        3.5557,
+        3.5124,
+        3.4914,
+        3.4665,
+        3.4377,
+        3.3936,
+        3.4019,
+        3.4329,
+        3.4704,
+        3.539,
+        3.4903,
+        3.5236,
+        3.5641,
+        3.6175,
+        3.6482,
+        3.6087,
+        3.5026
+      ],
+      "Sci-Fi": [
+        3.4222,
+        3.6191,
+        3.4314,
+        3.444,
+        3.447,
+        3.4035,
+        3.3808,
+        3.3558,
+        3.307,
+        3.3082,
+        3.3511,
+        3.388,
+        3.4693,
+        3.4504,
+        3.5036,
+        3.5265,
+        3.5847,
+        3.6318,
+        3.581,
+        3.4995
+      ],
+      "Horror": [
+        3.5242,
+        3.4457,
+        3.1499,
+        3.2985,
+        3.2668,
+        3.2378,
+        3.1972,
+        3.1832,
+        3.1848,
+        3.2158,
+        3.2107,
+        3.2258,
+        3.3323,
+        3.2908,
+        3.292,
+        3.3332,
+        3.3858,
+        3.4209,
+        3.3432,
+        3.2617
+      ]
+    },
+    "shares_pct": {
+      "Drama": [
+        43.079,
+        42.357,
+        45.073,
+        46.91,
+        44.825,
+        43.788,
+        42.961,
+        43.5,
+        42.67,
+        42.483,
+        43.582,
+        44.441,
+        44.463,
+        44.699,
+        44.803,
+        45.311,
+        46.676,
+        47.253,
+        47.013,
+        45.597
+      ],
+      "Comedy": [
+        37.35,
+        36.543,
+        35.37,
+        38.923,
+        38.684,
+        39.579,
+        39.583,
+        40.184,
+        40.171,
+        39.636,
+        38.154,
+        36.765,
+        36.143,
+        36.163,
+        35.687,
+        35.082,
+        34.107,
+        32.489,
+        32.109,
+        32.442
+      ],
+      "Action": [
+        30.39,
+        27.87,
+        26.372,
+        23.768,
+        25.084,
+        25.42,
+        24.441,
+        25.149,
+        27.677,
+        28.518,
+        29.144,
+        29.888,
+        31.143,
+        29.397,
+        30.113,
+        29.722,
+        30.073,
+        30.521,
+        31.113,
+        32.215
+      ],
+      "Thriller": [
+        32.468,
+        29.562,
+        27.124,
+        22.798,
+        23.832,
+        24.317,
+        24.117,
+        23.958,
+        24.982,
+        25.279,
+        26.686,
+        28.405,
+        28.588,
+        27.556,
+        28.108,
+        28.256,
+        27.862,
+        27.58,
+        26.436,
+        27.448
+      ],
+      "Sci-Fi": [
+        11.742,
+        13.713,
+        15.223,
+        15.057,
+        15.666,
+        14.715,
+        15.489,
+        15.423,
+        15.604,
+        15.305,
+        15.373,
+        16.311,
+        17.281,
+        17.104,
+        17.64,
+        17.616,
+        17.704,
+        17.831,
+        19.017,
+        19.238
+      ],
+      "Horror": [
+        4.201,
+        4.791,
+        7.709,
+        7.043,
+        8.309,
+        8.463,
+        8.483,
+        7.873,
+        7.673,
+        7.626,
+        7.619,
+        7.627,
+        7.667,
+        8.108,
+        8.342,
+        7.889,
+        7.418,
+        7.428,
+        6.783,
+        7.491
+      ]
+    }
+  },
+  "genre_by_release_decade": {
+    "decades": [
+      "1930s",
+      "1940s",
+      "1950s",
+      "1960s",
+      "1970s",
+      "1980s",
+      "1990s",
+      "2000s",
+      "2010s"
+    ],
+    "rating_counts": {
+      "1930s": 182099,
+      "1940s": 283542,
+      "1950s": 460787,
+      "1960s": 673405,
+      "1970s": 1143995,
+      "1980s": 3005510,
+      "1990s": 8935220,
+      "2000s": 4780475,
+      "2010s": 501646
+    },
+    "means": {
+      "Drama": [
+        3.7948,
+        3.9532,
+        3.9431,
+        3.8904,
+        3.887,
+        3.6631,
+        3.628,
+        3.6274,
+        3.6604
+      ],
+      "Comedy": [
+        3.9931,
+        3.9054,
+        3.8346,
+        3.7276,
+        3.7541,
+        3.4567,
+        3.3655,
+        3.3697,
+        3.486
+      ],
+      "Action": [
+        3.7134,
+        3.9414,
+        4.0042,
+        3.8384,
+        3.7107,
+        3.6184,
+        3.3025,
+        3.4449,
+        3.5454
+      ],
+      "Thriller": [
+        3.9586,
+        4.0087,
+        4.074,
+        3.7377,
+        3.7101,
+        3.5304,
+        3.4658,
+        3.4656,
+        3.5574
+      ],
+      "Sci-Fi": [
+        3.7388,
+        NaN,
+        3.4594,
+        3.626,
+        3.7037,
+        3.5905,
+        3.2823,
+        3.3995,
+        3.6147
+      ],
+      "Horror": [
+        3.6245,
+        3.3009,
+        3.2719,
+        3.7238,
+        3.5543,
+        3.2381,
+        3.2347,
+        3.1616,
+        3.1179
+      ]
+    }
+  },
+  "tag_yearly_counts": {
+    "2005": 29,
+    "2006": 34118,
+    "2007": 31341,
+    "2008": 20309,
+    "2009": 68844,
+    "2010": 57359,
+    "2011": 65266,
+    "2012": 55332,
+    "2013": 61407,
+    "2014": 51176,
+    "2015": 19871
+  },
+  "top_rising_tags": [
+    {
+      "tag": "bd-r",
+      "total_count": 2334,
+      "early_2006_2009_rate": 0.0,
+      "late_2011_2014_rate": 86.97,
+      "delta_per_10k": 86.97
+    },
+    {
+      "tag": "visually appealing",
+      "total_count": 1511,
+      "early_2006_2009_rate": 4.53,
+      "late_2011_2014_rate": 48.97,
+      "delta_per_10k": 44.45
+    },
+    {
+      "tag": "nudity (topless)",
+      "total_count": 2646,
+      "early_2006_2009_rate": 41.59,
+      "late_2011_2014_rate": 77.45,
+      "delta_per_10k": 35.86
+    },
+    {
+      "tag": "atmospheric",
+      "total_count": 3169,
+      "early_2006_2009_rate": 44.82,
+      "late_2011_2014_rate": 79.25,
+      "delta_per_10k": 34.43
+    },
+    {
+      "tag": "funny",
+      "total_count": 2266,
+      "early_2006_2009_rate": 28.07,
+      "late_2011_2014_rate": 62.1,
+      "delta_per_10k": 34.03
+    },
+    {
+      "tag": "thought-provoking",
+      "total_count": 1422,
+      "early_2006_2009_rate": 11.25,
+      "late_2011_2014_rate": 41.47,
+      "delta_per_10k": 30.22
+    },
+    {
+      "tag": "cinematography",
+      "total_count": 998,
+      "early_2006_2009_rate": 3.49,
+      "late_2011_2014_rate": 33.24,
+      "delta_per_10k": 29.74
+    },
+    {
+      "tag": "predictable",
+      "total_count": 1073,
+      "early_2006_2009_rate": 5.17,
+      "late_2011_2014_rate": 33.97,
+      "delta_per_10k": 28.79
+    },
+    {
+      "tag": "social commentary",
+      "total_count": 1424,
+      "early_2006_2009_rate": 13.06,
+      "late_2011_2014_rate": 41.64,
+      "delta_per_10k": 28.58
+    },
+    {
+      "tag": "surreal",
+      "total_count": 2528,
+      "early_2006_2009_rate": 34.54,
+      "late_2011_2014_rate": 61.54,
+      "delta_per_10k": 27.0
+    }
+  ],
+  "top_falling_tags": [
+    {
+      "tag": "betamax",
+      "total_count": 1093,
+      "early_2006_2009_rate": 61.83,
+      "late_2011_2014_rate": 5.75,
+      "delta_per_10k": -56.09
+    },
+    {
+      "tag": "tumey's dvds",
+      "total_count": 645,
+      "early_2006_2009_rate": 41.46,
+      "late_2011_2014_rate": 0.13,
+      "delta_per_10k": -41.33
+    },
+    {
+      "tag": "less than 300 ratings",
+      "total_count": 781,
+      "early_2006_2009_rate": 39.0,
+      "late_2011_2014_rate": 3.95,
+      "delta_per_10k": -35.06
+    },
+    {
+      "tag": "classic",
+      "total_count": 1973,
+      "early_2006_2009_rate": 63.13,
+      "late_2011_2014_rate": 29.25,
+      "delta_per_10k": -33.88
+    },
+    {
+      "tag": "r",
+      "total_count": 756,
+      "early_2006_2009_rate": 38.03,
+      "late_2011_2014_rate": 5.75,
+      "delta_per_10k": -32.28
+    },
+    {
+      "tag": "dvd",
+      "total_count": 507,
+      "early_2006_2009_rate": 28.59,
+      "late_2011_2014_rate": 2.06,
+      "delta_per_10k": -26.53
+    },
+    {
+      "tag": "erlend's dvds",
+      "total_count": 746,
+      "early_2006_2009_rate": 29.56,
+      "late_2011_2014_rate": 6.78,
+      "delta_per_10k": -22.78
+    },
+    {
+      "tag": "dvd-video",
+      "total_count": 858,
+      "early_2006_2009_rate": 33.83,
+      "late_2011_2014_rate": 11.66,
+      "delta_per_10k": -22.16
+    },
+    {
+      "tag": "seen more than once",
+      "total_count": 645,
+      "early_2006_2009_rate": 29.17,
+      "late_2011_2014_rate": 7.29,
+      "delta_per_10k": -21.88
+    },
+    {
+      "tag": "imdb top 250",
+      "total_count": 1272,
+      "early_2006_2009_rate": 40.23,
+      "late_2011_2014_rate": 19.94,
+      "delta_per_10k": -20.29
+    }
+  ]
+}
