@@ -7,8 +7,11 @@ from recsys.eval.beyond_accuracy import (
     mean_novelty,
     mean_popularity,
 )
-from recsys.eval.protocol import EvalReport, FullCatalogEvaluator
+from recsys.eval.protocol import EvalReport, FullCatalogEvaluator, sample_eval_users
 from recsys.eval.ranking import (
+    arhr_at_k,
+    evaluate_rating_predictions,
+    f1_at_k,
     hit_rate_at_k,
     map_at_k,
     mrr_at_k,
@@ -20,10 +23,14 @@ from recsys.eval.ranking import (
 __all__ = [
     "EvalReport",
     "FullCatalogEvaluator",
+    "arhr_at_k",
     "catalog_coverage",
+    "evaluate_rating_predictions",
+    "f1_at_k",
     "gini_index",
     "hit_rate_at_k",
     "intra_list_diversity",
+    "long_tail_share",
     "map_at_k",
     "mean_novelty",
     "mean_popularity",
@@ -31,4 +38,5 @@ __all__ = [
     "ndcg_at_k",
     "precision_at_k",
     "recall_at_k",
+    "sample_eval_users",
 ]

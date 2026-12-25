@@ -28,6 +28,10 @@ class BaseScorer(ABC):
         scores = self.score_all(user_idx)
         return scores[np.asarray(item_idxs, dtype=np.int64)]
 
+    def score_batch(self, user_idxs: np.ndarray) -> np.ndarray:
+        """Return a float32 array of shape ``(len(user_idxs), n_items)``."""
+        return np.vstack([np.asarray(self.score_all(int(u)), dtype=np.float32) for u in user_idxs])
+
     def recommend(
         self,
         user_idx: int,
