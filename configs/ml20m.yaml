@@ -22,6 +22,10 @@ split:
   seed: 42
   is_diagnostic_e6: false
   enforce_tag_train_cutoff: true
+  global_t1: "2008-01-01T00:00:00Z"
+  global_t2: "2011-01-01T00:00:00Z"
+  e6_random_seeds: [42, 43, 44, 45, 46]
+  cold_user_ks: [5, 10, 20]
 
 eval:
   primary_metric: ndcg@10

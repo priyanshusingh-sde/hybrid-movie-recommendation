@@ -1,0 +1,46 @@
+{
+  "dataset": "ml-20m",
+  "split_name": "cold_user_k10",
+  "protocol": "cold_user",
+  "is_diagnostic_e6": false,
+  "params": {
+    "expose_k": 10,
+    "tie_order_rule": "stable mergesort by (user_idx ASC, timestamp ASC, item_idx ASC)"
+  },
+  "n_total_rows": 20000263,
+  "parts": {
+    "train": {
+      "rows": 1384930,
+      "unique_users": 138493,
+      "unique_items": 8651,
+      "ts_min_utc": "1995-01-09T11:46:44+00:00",
+      "ts_max_utc": "2015-03-31T04:13:31+00:00",
+      "sha256": "30ba01d46ab87d62e75c27956af3f2bfdc8e478130395d872a4bbdd2f6c47445"
+    },
+    "val": {
+      "rows": 0,
+      "unique_users": 0,
+      "unique_items": 0,
+      "ts_min_utc": null,
+      "ts_max_utc": null,
+      "sha256": "cc1d2f838445db7aec431df9ee8a871f40e7aa5e064fc056633ef8c60fab7b06"
+    },
+    "test": {
+      "rows": 18615333,
+      "unique_users": 138493,
+      "unique_items": 26723,
+      "ts_min_utc": "1996-01-29T00:00:00+00:00",
+      "ts_max_utc": "2015-03-31T06:40:02+00:00",
+      "sha256": "d2fcbb34d081a04355932d3e97774e8b739c1f4cd0c44c1aa6b6c2f8ebf72e1d"
+    }
+  },
+  "cold_items": {
+    "n_catalog_items": 27278,
+    "n_warm_items": 8651,
+    "n_cold_items": 18627,
+    "val_rows_on_cold_items": 0,
+    "test_rows_on_cold_items": 517171,
+    "val_cold_row_pct": 0.0,
+    "test_cold_row_pct": 2.778
+  }
+}

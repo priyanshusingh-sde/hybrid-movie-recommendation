@@ -39,6 +39,10 @@ class SplitConfig:
     seed: int = 42
     is_diagnostic_e6: bool = False
     enforce_tag_train_cutoff: bool = True
+    global_t1: str | None = None
+    global_t2: str | None = None
+    e6_random_seeds: tuple[int, ...] = (42, 43, 44, 45, 46)
+    cold_user_ks: tuple[int, ...] = (5, 10, 20)
 
     def __post_init__(self) -> None:
         total = self.train_ratio + self.val_ratio + self.test_ratio
@@ -182,6 +186,10 @@ def load_config(path: str | Path) -> PipelineConfig:
         seed=int(sp_raw.get("seed", 42)),
         is_diagnostic_e6=bool(sp_raw.get("is_diagnostic_e6", False)),
         enforce_tag_train_cutoff=bool(sp_raw.get("enforce_tag_train_cutoff", True)),
+        global_t1=str(sp_raw["global_t1"]) if sp_raw.get("global_t1") else None,
+        global_t2=str(sp_raw["global_t2"]) if sp_raw.get("global_t2") else None,
+        e6_random_seeds=tuple(int(s) for s in sp_raw.get("e6_random_seeds", [42, 43, 44, 45, 46])),
+        cold_user_ks=tuple(int(k) for k in sp_raw.get("cold_user_ks", [5, 10, 20])),
     )
 
     ev_raw = raw.get("eval") or {}

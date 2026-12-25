@@ -1,0 +1,49 @@
+{
+  "dataset": "ml-20m",
+  "split_name": "primary_user_chrono_70_10_20",
+  "protocol": "chronological_user",
+  "is_diagnostic_e6": false,
+  "params": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.1,
+    "test_ratio": 0.2,
+    "short_history_rule": "n>=3: floor(n*train), floor(n*val) min 1 each, rest test (borrow if <1); n=2: (1,0,1); n=1: (1,0,0)",
+    "tie_order_rule": "stable mergesort by (user_idx ASC, timestamp ASC, item_idx ASC)"
+  },
+  "n_total_rows": 20000263,
+  "parts": {
+    "train": {
+      "rows": 13938678,
+      "unique_users": 138493,
+      "unique_items": 20668,
+      "ts_min_utc": "1995-01-09T11:46:44+00:00",
+      "ts_max_utc": "2015-03-31T04:45:18+00:00",
+      "sha256": "693d4af4ec2946b871d75e776ced5f0dbafbbbf4ad28fbab7d0ec63e69912487"
+    },
+    "val": {
+      "rows": 1941924,
+      "unique_users": 138493,
+      "unique_items": 18451,
+      "ts_min_utc": "1996-02-01T14:34:19+00:00",
+      "ts_max_utc": "2015-03-31T04:45:29+00:00",
+      "sha256": "acf5d9a637be89858bbbbf50b25074544d14f4d2914dc5c81789df05518f550d"
+    },
+    "test": {
+      "rows": 4119661,
+      "unique_users": 138493,
+      "unique_items": 25149,
+      "ts_min_utc": "1996-02-02T12:36:58+00:00",
+      "ts_max_utc": "2015-03-31T06:40:02+00:00",
+      "sha256": "bf03a47bb4978ed713ea40b0a2b01f626b34246f8aa93a3f3269844d95cb57ef"
+    }
+  },
+  "cold_items": {
+    "n_catalog_items": 27278,
+    "n_warm_items": 20668,
+    "n_cold_items": 6610,
+    "val_rows_on_cold_items": 1713,
+    "test_rows_on_cold_items": 10811,
+    "val_cold_row_pct": 0.088,
+    "test_cold_row_pct": 0.262
+  }
+}

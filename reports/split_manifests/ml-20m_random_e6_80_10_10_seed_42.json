@@ -1,0 +1,48 @@
+{
+  "dataset": "ml-20m",
+  "split_name": "random_e6_80_10_10_seed_42",
+  "protocol": "random_80_10_10_e6",
+  "is_diagnostic_e6": true,
+  "params": {
+    "train_ratio": 0.8,
+    "val_ratio": 0.1,
+    "test_ratio": 0.1,
+    "seed": 42
+  },
+  "n_total_rows": 20000263,
+  "parts": {
+    "train": {
+      "rows": 16000210,
+      "unique_users": 138493,
+      "unique_items": 25882,
+      "ts_min_utc": "1995-01-09T11:46:49+00:00",
+      "ts_max_utc": "2015-03-31T06:11:28+00:00",
+      "sha256": "ae28bffae3b4ffb3eb6bcaa338a05820dea28ac2eadb89cf6351585858a8a841"
+    },
+    "val": {
+      "rows": 2000026,
+      "unique_users": 135666,
+      "unique_items": 17697,
+      "ts_min_utc": "1996-01-29T00:00:00+00:00",
+      "ts_max_utc": "2015-03-31T05:47:26+00:00",
+      "sha256": "a33c34668d04a6a36328b1e55859ff15019741cad8cfc19d5e67efd17e6110bc"
+    },
+    "test": {
+      "rows": 2000027,
+      "unique_users": 135630,
+      "unique_items": 17740,
+      "ts_min_utc": "1995-01-09T11:46:44+00:00",
+      "ts_max_utc": "2015-03-31T06:40:02+00:00",
+      "sha256": "263f2b88c377943064d3218eaae45bef9b207809511be0ef7ed37471866e1888"
+    }
+  },
+  "cold_items": {
+    "n_catalog_items": 27278,
+    "n_warm_items": 25882,
+    "n_cold_items": 1396,
+    "val_rows_on_cold_items": 465,
+    "test_rows_on_cold_items": 512,
+    "val_cold_row_pct": 0.023,
+    "test_cold_row_pct": 0.026
+  }
+}
