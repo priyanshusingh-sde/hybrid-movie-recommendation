@@ -8,6 +8,12 @@ dataset:
   min_user_interactions: 5
   dedupe_strategy: keep_latest
 
+cleaning:
+  filter_burst_users: false
+  burst_ratings_per_hour_threshold: 1000
+  dedupe_ratings_keep: last
+  dedupe_tags_keep: last
+
 split:
   strategy: chronological_user
   train_ratio: 0.70

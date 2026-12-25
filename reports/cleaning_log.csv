@@ -1,0 +1,20 @@
+dataset,table,rule,rows_before,rows_after,rows_dropped,reason
+ml-20m,movies,load,27278,27278,0,loaded interim movies
+ml-20m,movies,dedupe_movie_id,27278,27278,0,keep first row per movie_id
+ml-20m,movies,normalize_title_and_year,27278,27278,0,"never dropped; missing_year=22, duplicate_title_rows=34"
+ml-20m,ratings,load,20000263,20000263,0,loaded interim ratings
+ml-20m,ratings,drop_nulls,20000263,20000263,0,drop rows with null key/rating/timestamp
+ml-20m,ratings,filter_valid_rating_range,20000263,20000263,0,keep 0.5..5.0 in 0.5 half-star steps (ML-20M)
+ml-20m,ratings,drop_orphan_movie_ids,20000263,20000263,0,drop movie_id not present in movies catalog
+ml-20m,ratings,dedupe_user_movie,20000263,20000263,0,keep last timestamp; tie-break by movie_id
+ml-20m,ratings,report_burst_users,20000263,20000263,0,flag OFF (reported only): 5 users with >= 1000 ratings/hour (max=1414)
+ml-20m,movies,flag_unrated_movies,27278,27278,0,flagged 534 movies with zero ratings (kept)
+ml-20m,tags,load,465564,465564,0,loaded interim tags
+ml-20m,tags,clean_and_normalize_tags,465564,465554,10,"drop empty; lowercase, trim, strip trailing punctuation, merge spelling/punctuation variants"
+ml-20m,tags,drop_orphan_tag_ids,465554,465554,0,drop tags referencing missing movie_id or filtered user_id
+ml-20m,tags,dedupe_user_movie_tag,465554,465052,502,"remove repeated (user, movie, tag), keep last timestamp"
+ml-20m,links,load,27278,27278,0,loaded interim links
+ml-20m,links,flag_missing_or_duplicate_ids,27278,27278,0,"missing_imdb=0, missing_tmdb=252, dup_imdb_rows=0, dup_tmdb_rows=35"
+ml-20m,genome_scores,load,11709768,11709768,0,loaded interim genome_scores
+ml-20m,genome_scores,filter_relevance_0_to_1,11709768,11709768,0,"keep finite relevance in [0, 1]"
+ml-20m,genome_scores,drop_orphan_movie_ids,11709768,11709768,0,keep movie_id present in movies catalog

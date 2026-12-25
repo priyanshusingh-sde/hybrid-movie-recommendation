@@ -107,10 +107,21 @@ class TuningConfig:
 
 
 @dataclass(frozen=True)
+class CleaningConfig:
+    """Deterministic cleaning flags (Rule 5: unusual-user filtering OFF by default)."""
+
+    filter_burst_users: bool = False
+    burst_ratings_per_hour_threshold: int = 1000
+    dedupe_ratings_keep: str = "last"
+    dedupe_tags_keep: str = "last"
+
+
+@dataclass(frozen=True)
 class PipelineConfig:
     """Top-level configuration object for HMR."""
 
     dataset: DatasetConfig
+    cleaning: CleaningConfig = field(default_factory=CleaningConfig)
     split: SplitConfig = field(default_factory=SplitConfig)
     eval: EvalConfig = field(default_factory=EvalConfig)
     candidates: CandidateConfig = field(default_factory=CandidateConfig)
@@ -150,6 +161,16 @@ def load_config(path: str | Path) -> PipelineConfig:
         has_links=bool(ds_raw.get("has_links", False)),
         min_user_interactions=int(ds_raw.get("min_user_interactions", 5)),
         dedupe_strategy=ds_raw.get("dedupe_strategy", "keep_latest"),
+    )
+
+    cl_raw = raw.get("cleaning") or {}
+    cleaning = CleaningConfig(
+        filter_burst_users=bool(cl_raw.get("filter_burst_users", False)),
+        burst_ratings_per_hour_threshold=int(
+            cl_raw.get("burst_ratings_per_hour_threshold", 1000)
+        ),
+        dedupe_ratings_keep=str(cl_raw.get("dedupe_ratings_keep", "last")),
+        dedupe_tags_keep=str(cl_raw.get("dedupe_tags_keep", "last")),
     )
 
     sp_raw = raw.get("split") or {}
@@ -208,6 +229,7 @@ def load_config(path: str | Path) -> PipelineConfig:
 
     return PipelineConfig(
         dataset=dataset,
+        cleaning=cleaning,
         split=split,
         eval=eval_cfg,
         candidates=candidates,

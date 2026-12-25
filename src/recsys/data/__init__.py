@@ -14,6 +14,7 @@ from recsys.data.adapter import (
     ingest_to_parquet,
     parse_timestamps_utc,
 )
+from recsys.data.cleaning import clean_dataset, clean_title_and_year, normalize_tag_text
 from recsys.data.loaders import load_dataset
 from recsys.data.schema import DatasetBundle, SplitBundle
 from recsys.data.splits import split_dataset
@@ -30,9 +31,12 @@ __all__ = [
     "DatasetBundle",
     "SplitBundle",
     "ValidationReport",
+    "clean_dataset",
+    "clean_title_and_year",
     "format_imdb_id",
     "ingest_to_parquet",
     "load_dataset",
+    "normalize_tag_text",
     "parse_timestamps_utc",
     "split_dataset",
 ]
