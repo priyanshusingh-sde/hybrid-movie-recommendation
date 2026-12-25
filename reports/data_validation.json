@@ -1,0 +1,330 @@
+{
+  "report": {
+    "dataset_name": "ml-20m",
+    "dataset_format": "ml-20m",
+    "output_dir": "data\\interim\\ml-20m",
+    "elapsed_seconds": 46.19077410000318,
+    "tables_written": {
+      "movies": {
+        "path": "data\\interim\\ml-20m\\movies.parquet",
+        "rows": 27278,
+        "size_mb": 0.83,
+        "columns": {
+          "movie_id": "int32",
+          "title": "string",
+          "genres": "string",
+          "year": "int32"
+        }
+      },
+      "links": {
+        "path": "data\\interim\\ml-20m\\links.parquet",
+        "rows": 27278,
+        "size_mb": 0.51,
+        "columns": {
+          "movie_id": "int32",
+          "imdb_id": "string",
+          "tmdb_id": "int32"
+        }
+      },
+      "ratings": {
+        "path": "data\\interim\\ml-20m\\ratings.parquet",
+        "rows": 20000263,
+        "size_mb": 147.64,
+        "columns": {
+          "user_id": "int32",
+          "movie_id": "int32",
+          "rating": "float",
+          "timestamp": "timestamp[ms, tz=UTC]"
+        }
+      },
+      "tags": {
+        "path": "data\\interim\\ml-20m\\tags.parquet",
+        "rows": 465564,
+        "size_mb": 4.78,
+        "columns": {
+          "user_id": "int32",
+          "movie_id": "int32",
+          "tag": "string",
+          "timestamp": "timestamp[ms, tz=UTC]"
+        }
+      },
+      "genome_tags": {
+        "path": "data\\interim\\ml-20m\\genome_tags.parquet",
+        "rows": 1128,
+        "size_mb": 0.02,
+        "columns": {
+          "tag_id": "int32",
+          "tag": "string"
+        }
+      },
+      "genome_scores": {
+        "path": "data\\interim\\ml-20m\\genome_scores.parquet",
+        "rows": 11709768,
+        "size_mb": 19.31,
+        "columns": {
+          "movie_id": "int32",
+          "tag_id": "int32",
+          "relevance": "float"
+        }
+      }
+    },
+    "checks": [
+      {
+        "name": "schema.movies",
+        "passed": true,
+        "expected": "[('movie_id', 'int32'), ('title', 'string'), ('genres', 'string'), ('year', 'int32')]",
+        "actual": "[('movie_id', 'int32'), ('title', 'string'), ('genres', 'string'), ('year', 'int32')]",
+        "details": ""
+      },
+      {
+        "name": "keys.movies.unique_movie_id",
+        "passed": true,
+        "expected": "0 duplicates",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "schema.links",
+        "passed": true,
+        "expected": "[('movie_id', 'int32'), ('imdb_id', 'string'), ('tmdb_id', 'int32')]",
+        "actual": "[('movie_id', 'int32'), ('imdb_id', 'string'), ('tmdb_id', 'int32')]",
+        "details": ""
+      },
+      {
+        "name": "keys.links.unique_movie_id",
+        "passed": true,
+        "expected": "0 duplicates",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "fk.links.movie_id_in_movies",
+        "passed": true,
+        "expected": "0 orphans",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "format.links.imdb_id_zero_padded",
+        "passed": true,
+        "expected": "all ^tt\\d{7,}$",
+        "actual": "valid",
+        "details": ""
+      },
+      {
+        "name": "schema.ratings",
+        "passed": true,
+        "expected": "[('user_id', 'int32'), ('movie_id', 'int32'), ('rating', 'float'), ('timestamp', 'timestamp[ms, tz=UTC]')]",
+        "actual": "[('user_id', 'int32'), ('movie_id', 'int32'), ('rating', 'float'), ('timestamp', 'timestamp[ms, tz=UTC]')]",
+        "details": ""
+      },
+      {
+        "name": "nulls.ratings",
+        "passed": true,
+        "expected": "0 nulls",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "range.ratings_0.5_to_5.0",
+        "passed": true,
+        "expected": "0 out-of-range",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "range.ratings_half_star_step",
+        "passed": true,
+        "expected": "0 invalid steps",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "keys.ratings.unique_user_movie",
+        "passed": true,
+        "expected": "0 duplicates",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "fk.ratings.movie_id_in_movies",
+        "passed": true,
+        "expected": "0 orphans",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "schema.tags",
+        "passed": true,
+        "expected": "[('user_id', 'int32'), ('movie_id', 'int32'), ('tag', 'string'), ('timestamp', 'timestamp[ms, tz=UTC]')]",
+        "actual": "[('user_id', 'int32'), ('movie_id', 'int32'), ('tag', 'string'), ('timestamp', 'timestamp[ms, tz=UTC]')]",
+        "details": ""
+      },
+      {
+        "name": "fk.tags.movie_id_in_movies",
+        "passed": true,
+        "expected": "0 orphans",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "fk.tags.user_id_in_ratings",
+        "passed": true,
+        "expected": "0 orphans",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "schema.genome_tags",
+        "passed": true,
+        "expected": "[('tag_id', 'int32'), ('tag', 'string')]",
+        "actual": "[('tag_id', 'int32'), ('tag', 'string')]",
+        "details": ""
+      },
+      {
+        "name": "keys.genome_tags.unique_tag_id",
+        "passed": true,
+        "expected": "0 duplicates",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "schema.genome_scores",
+        "passed": true,
+        "expected": "[('movie_id', 'int32'), ('tag_id', 'int32'), ('relevance', 'float')]",
+        "actual": "[('movie_id', 'int32'), ('tag_id', 'int32'), ('relevance', 'float')]",
+        "details": ""
+      },
+      {
+        "name": "nulls.genome_scores",
+        "passed": true,
+        "expected": "0 nulls",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "range.genome_relevance_0_to_1",
+        "passed": true,
+        "expected": "0 out-of-range",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "keys.genome_scores.unique_movie_tag",
+        "passed": true,
+        "expected": "0 duplicates",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "fk.genome_scores.movie_id_in_movies",
+        "passed": true,
+        "expected": "0 orphans",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "fk.genome_scores.tag_id_in_genome_tags",
+        "passed": true,
+        "expected": "0 orphans",
+        "actual": "0",
+        "details": ""
+      },
+      {
+        "name": "published.ratings_count",
+        "passed": true,
+        "expected": "20,000,263",
+        "actual": "20,000,263",
+        "details": ""
+      },
+      {
+        "name": "published.tags_count",
+        "passed": true,
+        "expected": "465,564",
+        "actual": "465,564",
+        "details": ""
+      },
+      {
+        "name": "published.movies_count",
+        "passed": true,
+        "expected": "27,278",
+        "actual": "27,278",
+        "details": ""
+      },
+      {
+        "name": "published.users_count",
+        "passed": true,
+        "expected": "138,493",
+        "actual": "138,493",
+        "details": ""
+      },
+      {
+        "name": "published.min_ratings_per_user",
+        "passed": true,
+        "expected": ">= 20",
+        "actual": "20",
+        "details": ""
+      },
+      {
+        "name": "published.date_min_utc",
+        "passed": true,
+        "expected": "1995-01-09",
+        "actual": "1995-01-09",
+        "details": "exact UTC: 1995-01-09 11:46:44+00:00"
+      },
+      {
+        "name": "published.date_max_utc",
+        "passed": true,
+        "expected": "2015-03-31",
+        "actual": "2015-03-31",
+        "details": "exact UTC: 2015-03-31 06:40:02+00:00"
+      }
+    ],
+    "mismatches": []
+  },
+  "stats": {
+    "movies": {
+      "rows": 27278,
+      "unique_movie_ids": 27278,
+      "dup_movie_ids": 0,
+      "dup_titles": 16,
+      "missing_years": 26
+    },
+    "links": {
+      "rows": 27278,
+      "tmdb_source_column": "tmdbId",
+      "missing_imdb_id": 0,
+      "missing_tmdb_id": 252,
+      "dup_tmdb_id": 18,
+      "orphan_movie_ids": 0
+    },
+    "ratings": {
+      "rows": 20000263,
+      "unique_users": 138493,
+      "unique_movies": 26744,
+      "min_ratings_per_user": 20,
+      "date_min_utc": "1995-01-09 11:46:44+00:00",
+      "date_max_utc": "2015-03-31 06:40:02+00:00",
+      "nulls": 0,
+      "dup_user_movie_pairs": 0,
+      "orphan_movies": 0
+    },
+    "tags": {
+      "rows": 465564,
+      "empty_or_whitespace_tags": 7,
+      "orphan_movies": 0,
+      "orphan_users": 0
+    },
+    "genome_tags": {
+      "rows": 1128,
+      "dup_tag_ids": 0
+    },
+    "genome_scores": {
+      "rows": 11709768,
+      "unique_movies": 10381,
+      "dup_movie_tag_pairs": 0,
+      "orphan_movies": 0,
+      "orphan_tags": 0
+    }
+  }
+}

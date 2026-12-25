@@ -307,10 +307,13 @@ def _load_ml20m(config: DatasetConfig) -> DatasetBundle:
     links: pd.DataFrame | None = None
     if config.has_links and _table_exists(d, "link"):
         raw_links = _read_table(d, "link", dtype=str, keep_default_na=False)
+        tmdb_col = "tmdbId" if "tmdbId" in raw_links.columns else ("tmbdId" if "tmbdId" in raw_links.columns else None)
+        if tmdb_col is None:
+            raise ValueError(f"Missing tmdbId (or tmbdId) column in link table: {list(raw_links.columns)}")
         imdb_padded = raw_links["imdbId"].str.strip().apply(
-            lambda s: f"tt{s.zfill(7)}" if s.isdigit() else None
+            lambda s: f"tt{s.zfill(7)}" if s.isdigit() and len(s) < 7 else (f"tt{s}" if s.isdigit() else None)
         )
-        tmdb_num = pd.to_numeric(raw_links["tmdbId"].str.strip(), errors="coerce").astype("Int64")
+        tmdb_num = pd.to_numeric(raw_links[tmdb_col].str.strip(), errors="coerce").astype("Int32")
         links = pd.DataFrame({
             "item_id": raw_links["movieId"].astype(np.int64),
             "imdb_id": imdb_padded,
