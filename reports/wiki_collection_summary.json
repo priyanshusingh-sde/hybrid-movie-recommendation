@@ -1,0 +1,23 @@
+{
+  "dataset": "ml-20m",
+  "limit": 200,
+  "seed": 42,
+  "license": "CC BY-SA 4.0",
+  "tmdb_text_used": false,
+  "total_movies": 200,
+  "matched_count": 197,
+  "match_rate_pct": 98.5,
+  "has_overview_count": 195,
+  "overview_rate_pct": 97.5,
+  "plot_section_count": 185,
+  "lead_section_count": 10,
+  "fallback_count": 5,
+  "fuzzy_match_count": 0,
+  "failure_reasons": {
+    "not_found": 3,
+    "empty_text": 2
+  },
+  "elapsed_seconds": 30.74,
+  "output_parquet": "data\\processed\\ml-20m\\movie_overviews.parquet",
+  "cache_path": "data\\interim\\ml-20m\\wiki_cache.sqlite"
+}
