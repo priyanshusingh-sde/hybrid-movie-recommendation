@@ -1,0 +1,49 @@
+dataset:
+  name: ml-20m
+  format: ml-20m
+  data_dir: data/raw/ml-20m
+  has_tags: true
+  has_genome: true
+  has_links: true
+  min_user_interactions: 5
+  dedupe_strategy: keep_latest
+
+split:
+  strategy: chronological_user
+  train_ratio: 0.70
+  val_ratio: 0.10
+  test_ratio: 0.20
+  seed: 42
+  is_diagnostic_e6: false
+  enforce_tag_train_cutoff: true
+
+eval:
+  primary_metric: ndcg@10
+  relevant_threshold: 4.0
+  ks: [5, 10, 20]
+  mask_val_in_test: true
+  exclude_no_relevant_users: true
+  n_bootstrap: 0
+  seed: 42
+
+candidates:
+  per_scorer_k: 200
+  max_candidates: 500
+
+features:
+  tfidf_max_features: 30000
+  tfidf_min_df: 5
+  llr_top_k_tags: 3000
+  genome_center: true
+  genome_zscore: true
+  sentence_model_name: all-MiniLM-L6-v2
+
+tuning:
+  n_trials: 40
+  seed: 42
+  item_knn_k_range: [50, 400]
+  item_knn_shrinkage_range: [10.0, 500.0]
+  lgbm_num_leaves_range: [31, 127]
+  lgbm_learning_rate_range: [0.01, 0.1]
+
+best_params: {}

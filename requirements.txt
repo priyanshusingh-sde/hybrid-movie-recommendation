@@ -1,0 +1,19 @@
+# Core runtime (pinned to verified versions installed in this environment)
+numpy==2.3.3
+pandas==2.3.2
+scipy==1.16.2
+scikit-learn==1.7.2
+pydantic==2.11.7
+PyYAML==6.0.5
+joblib==1.5.2
+
+# Visualization & analysis
+matplotlib==3.10.6
+seaborn==0.13.2
+
+# Testing
+pytest==9.2.0
+
+# Demo backend API
+fastapi==0.104.1
+uvicorn==0.24.0

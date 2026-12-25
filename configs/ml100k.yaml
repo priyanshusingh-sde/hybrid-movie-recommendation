@@ -1,0 +1,50 @@
+dataset:
+  name: ml-100k
+  format: ml-100k
+  data_dir: data/raw/ml-100k
+  has_tags: false
+  has_genome: false
+  has_links: false
+  min_user_interactions: 5
+  dedupe_strategy: keep_latest
+
+split:
+  strategy: chronological_user
+  train_ratio: 0.70
+  val_ratio: 0.10
+  test_ratio: 0.20
+  seed: 42
+  is_diagnostic_e6: false
+  enforce_tag_train_cutoff: true
+
+eval:
+  primary_metric: ndcg@10
+  relevant_threshold: 4.0
+  ks: [5, 10, 20]
+  mask_val_in_test: true
+  exclude_no_relevant_users: true
+  n_bootstrap: 0
+  seed: 42
+
+candidates:
+  per_scorer_k: 100
+  max_candidates: 300
+
+features:
+  tfidf_max_features: 10000
+  tfidf_min_df: 2
+  llr_top_k_tags: 1000
+  genome_center: true
+  genome_zscore: false
+  sentence_model_name: all-MiniLM-L6-v2
+
+tuning:
+  # Search ranges live here (Rule 5); best values are populated only by real runs (Rule 6).
+  n_trials: 30
+  seed: 42
+  item_knn_k_range: [20, 200]
+  item_knn_shrinkage_range: [0.0, 200.0]
+  lgbm_num_leaves_range: [15, 63]
+  lgbm_learning_rate_range: [0.01, 0.1]
+
+best_params: {}

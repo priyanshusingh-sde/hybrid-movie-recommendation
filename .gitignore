@@ -1,0 +1,66 @@
+# Raw data and derived datasets (Rule 7: never commit raw data)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+*.csv
+*.csv.zip
+*.zip
+*.dat
+*.parquet
+*.feather
+*.npz
+*.npy
+
+# Trained models & experiment artifacts (anchored to repo root so src/recsys/models/ stays tracked)
+/models/
+/artifacts/
+/outputs/
+/mlruns/
+optuna_*.db
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets and local environment (Rule 7)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node / frontend
+node_modules/
+app/frontend/dist/
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

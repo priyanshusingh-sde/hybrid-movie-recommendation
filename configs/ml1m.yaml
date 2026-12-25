@@ -1,0 +1,49 @@
+dataset:
+  name: ml-1m
+  format: ml-1m
+  data_dir: data/raw/ml-1m
+  has_tags: false
+  has_genome: false
+  has_links: false
+  min_user_interactions: 5
+  dedupe_strategy: keep_latest
+
+split:
+  strategy: chronological_user
+  train_ratio: 0.70
+  val_ratio: 0.10
+  test_ratio: 0.20
+  seed: 42
+  is_diagnostic_e6: false
+  enforce_tag_train_cutoff: true
+
+eval:
+  primary_metric: ndcg@10
+  relevant_threshold: 4.0
+  ks: [5, 10, 20]
+  mask_val_in_test: true
+  exclude_no_relevant_users: true
+  n_bootstrap: 0
+  seed: 42
+
+candidates:
+  per_scorer_k: 150
+  max_candidates: 400
+
+features:
+  tfidf_max_features: 20000
+  tfidf_min_df: 3
+  llr_top_k_tags: 2000
+  genome_center: true
+  genome_zscore: false
+  sentence_model_name: all-MiniLM-L6-v2
+
+tuning:
+  n_trials: 30
+  seed: 42
+  item_knn_k_range: [30, 300]
+  item_knn_shrinkage_range: [0.0, 300.0]
+  lgbm_num_leaves_range: [15, 127]
+  lgbm_learning_rate_range: [0.01, 0.1]
+
+best_params: {}
