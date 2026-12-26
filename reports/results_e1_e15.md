@@ -11,7 +11,7 @@
 | E2 | Baseline | ItemKNN (adjusted cosine) & UserKNN (Pearson) CF | done | ml-20m | test | user_knn_pearson | sampled users (n=10,000, seed=42) | 0.110884 | 0.086775 | 0.136892 | 0.056135 | 0.211627 | 0.015287 | 8.816906 | 0.99791 |
 | E3 | Baseline | BiasedMF, BPR-MF, Implicit ALS & EASE CF | done | ml-20m | test | ease | sampled users (n=10,000, seed=42) | 0.130459 | 0.101856 | 0.172673 | 0.066739 | 0.243299 | 0.060965 | 9.635117 | 0.987797 |
 | E4 | RQ1 | Content-based cosine: genres multi-hot | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
-| E5 | RQ1 | Content-based cosine: TF-IDF (title + genres + train tags) | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
+| E5 | RQ1 | Content-based cosine: TF-IDF (title + genres + train tags) | done | ml-20m | test | tfidf_title_plot_e5a | sampled users (n=10,000, seed=42) | 0.009268 | 0.00694 | 0.009444 | 0.003908 | 0.024214 | 0.285541 | 18.77745 | 0.931892 |
 | E6 | RQ4 | Random 80/10/10 split comparison (diagnostic ONLY — Rule 3) | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
 | E7 | RQ1 | Content-based cosine: Dunning Log-Likelihood Ratio (LLR) | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
 | E8 | RQ1 | Content-based cosine: MovieLens Genome vectors (centered/z-scored) | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -37,3 +37,4 @@
 | `E1` | `shrunk_mean` | `ml-20m` | `test` | sampled users (n=10,000, seed=42) | **0.056867** | 0.037737 | 0.068742 | 0.003043 | 9.302133 | 0.999481 | 143.34 |
 | `E1` | `user_item_bias` | `ml-20m` | `test` | sampled users (n=10,000, seed=42) | **0.047897** | 0.032632 | 0.04333 | 0.002713 | 9.726882 | 0.999524 | 140.613 |
 | `E3` | `biased_mf_sgd` | `ml-20m` | `test` | sampled users (n=10,000, seed=42) | **0.036604** | 0.025485 | 0.034935 | 0.006929 | 13.316016 | 0.999114 | 1179.82 |
+| `E5` | `tfidf_title_plot_e5a` | `ml-20m` | `test` | sampled users (n=10,000, seed=42) | **0.009268** | 0.00694 | 0.009444 | 0.285541 | 18.77745 | 0.931892 | 2708.44 |

@@ -1,0 +1,141 @@
+{
+  "run_id": "E4E5_tfidf_title_plot_E5a_mean_centered_ml20m_test_s10k",
+  "experiment_id": "E5",
+  "model_name": "tfidf_title_plot_e5a",
+  "encoder_meta": {
+    "encoder": "e4b_tfidf_title_plot",
+    "input_mode": "title_plot",
+    "shape": [
+      27278,
+      20000
+    ],
+    "nnz": 172772,
+    "max_features": 20000,
+    "min_df": 2,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "sklearn_version": "1.7.2",
+    "elapsed_s": 0.803
+  },
+  "profile_winner": {
+    "profile": "E5a_mean_centered",
+    "params": {
+      "zero_centered_fallback_users": 128
+    },
+    "val_ndcg@10": 0.009324763488194629,
+    "val_recall@10": 0.010903639751100078,
+    "val_cold_ndcg@10": 0.0,
+    "val_coverage@10": 0.14825133807463892
+  },
+  "has_overview_slices": {
+    "has_overview_true": {
+      "n_users_with_targets": 4149,
+      "ndcg@10": 0.0011,
+      "recall@10": 0.00237,
+      "hit_rate@10": 0.00578
+    },
+    "has_overview_false": {
+      "n_users_with_targets": 9727,
+      "ndcg@10": 0.00914,
+      "recall@10": 0.00707,
+      "hit_rate@10": 0.05284
+    }
+  },
+  "data_hash": "0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e",
+  "git_commit": "203f6795f6a8c72fd64e049c1b717fafbcb36e49",
+  "git_dirty": true,
+  "dataset_name": "ml-20m",
+  "split_strategy": "chronological_user",
+  "part": "test",
+  "is_diagnostic_e6": false,
+  "is_sampled_users": true,
+  "evaluation_label": "sampled users (n=10,000, seed=42)",
+  "n_users_total_in_part": 10000,
+  "n_users_evaluated": 9801,
+  "n_users_skipped_no_relevant": 199,
+  "pct_users_skipped_no_relevant": 1.99,
+  "metrics": {
+    "ndcg@5": 0.010181098555024913,
+    "recall@5": 0.004611595032093899,
+    "precision@5": 0.008917457402305888,
+    "f1@5": 0.005064024220883035,
+    "hit_rate@5": 0.04060810121416182,
+    "map@5": 0.005375670283077691,
+    "mrr@5": 0.022208618168214126,
+    "arhr@5": 0.023606434717545827,
+    "ndcg@10": 0.009268465060079983,
+    "recall@10": 0.006940035608325151,
+    "precision@10": 0.006540148964391388,
+    "f1@10": 0.005543412399167956,
+    "hit_rate@10": 0.05611672278338945,
+    "map@10": 0.003907893192571991,
+    "mrr@10": 0.02421388002196083,
+    "arhr@10": 0.026298863251725202,
+    "ndcg@20": 0.009267585609341565,
+    "recall@20": 0.009443529343498066,
+    "precision@20": 0.00465258647076829,
+    "f1@20": 0.0052594379382656965,
+    "hit_rate@20": 0.07795122946638099,
+    "map@20": 0.0033678348776095142,
+    "mrr@20": 0.025717835320274475,
+    "arhr@20": 0.0281964334198729,
+    "ild@10": 0.7256939807452903,
+    "coverage@10": 0.2855414619840164,
+    "gini@10": 0.9318920803631537,
+    "novelty@10": 18.77744973630124,
+    "mean_popularity@10": 1609.6450872359962,
+    "long_tail_share@10": 0.6862973166003469
+  },
+  "slices": {
+    "user_activity": {
+      "lt_20": {
+        "n_users": 1634,
+        "ndcg@10": 0.008811197288968292,
+        "recall@10": 0.011215538847117795,
+        "hit_rate@10": 0.033659730722154224
+      },
+      "20_to_50": {
+        "n_users": 3367,
+        "ndcg@10": 0.006852506953791477,
+        "recall@10": 0.007420463739145057,
+        "hit_rate@10": 0.037125037125037126
+      },
+      "gt_50": {
+        "n_users": 4800,
+        "ndcg@10": 0.011118820577136212,
+        "recall@10": 0.005147582731521442,
+        "hit_rate@10": 0.07708333333333334
+      }
+    },
+    "item_warmth": {
+      "warm": {
+        "n_users_with_targets": 9801,
+        "ndcg@10": 0.009268465060079983,
+        "recall@10": 0.006940801869336797,
+        "hit_rate@10": 0.05611672278338945
+      },
+      "cold": {
+        "n_users_with_targets": 72,
+        "ndcg@10": 0.0,
+        "recall@10": 0.0,
+        "hit_rate@10": 0.0
+      }
+    },
+    "item_popularity": {
+      "head": {
+        "n_users_with_targets": 9766,
+        "ndcg@10": 0.009003959009359592,
+        "recall@10": 0.0070205157514881,
+        "hit_rate@10": 0.05345074749129634
+      },
+      "tail": {
+        "n_users_with_targets": 2872,
+        "ndcg@10": 0.0019706318007756134,
+        "recall@10": 0.0023127188126811863,
+        "hit_rate@10": 0.010445682451253482
+      }
+    }
+  }
+}

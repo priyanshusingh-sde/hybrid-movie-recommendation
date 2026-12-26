@@ -3,7 +3,7 @@ E1,Baseline,Random & Popularity sanity floors (chronological 70/10/20),done,E1_g
 E2,Baseline,ItemKNN (adjusted cosine) & UserKNN (Pearson) CF,done,E2_user_knn_pearson_ml20m_test_s10k,ml-20m,test,user_knn_pearson,"sampled users (n=10,000, seed=42)",0.110884,0.086775,0.136892,0.056135,0.211627,0.070167,0.293582,0.015287,0.705042,8.816906,0.99791,5,2000,42,0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e,b2a07109479502fa9c55b8ef99fa5d32036ca852,149.24,1794.84
 E3,Baseline,"BiasedMF, BPR-MF, Implicit ALS & EASE CF",done,E3_ease_ml20m_test_s10k,ml-20m,test,ease,"sampled users (n=10,000, seed=42)",0.130459,0.101856,0.172673,0.066739,0.243299,0.083081,0.345871,0.060965,0.685352,9.635117,0.987797,5,2000,42,0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e,b2a07109479502fa9c55b8ef99fa5d32036ca852,139.87,1755.64
 E4,RQ1,Content-based cosine: genres multi-hot,unrun,,,,,,,,,,,,,,,,,,,,,,,
-E5,RQ1,Content-based cosine: TF-IDF (title + genres + train tags),unrun,,,,,,,,,,,,,,,,,,,,,,,
+E5,RQ1,Content-based cosine: TF-IDF (title + genres + train tags),done,E4E5_tfidf_title_plot_E5a_mean_centered_ml20m_test_s10k,ml-20m,test,tfidf_title_plot_e5a,"sampled users (n=10,000, seed=42)",0.009268,0.00694,0.009444,0.003908,0.024214,0.005543,0.026299,0.285541,0.725694,18.77745,0.931892,8,2000,42,0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e,203f6795f6a8c72fd64e049c1b717fafbcb36e49,2708.44,
 E6,RQ4,Random 80/10/10 split comparison (diagnostic ONLY — Rule 3),unrun,,,,,,,,,,,,,,,,,,,,,,,
 E7,RQ1,Content-based cosine: Dunning Log-Likelihood Ratio (LLR),unrun,,,,,,,,,,,,,,,,,,,,,,,
 E8,RQ1,Content-based cosine: MovieLens Genome vectors (centered/z-scored),unrun,,,,,,,,,,,,,,,,,,,,,,,

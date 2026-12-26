@@ -24,7 +24,7 @@ dependencies = [
 [project.optional-dependencies]
 polars = ["polars>=0.20", "pyarrow>=15.0"]
 cf = ["implicit>=0.7", "torch>=2.2"]
-nlp = ["sentence-transformers>=2.6"]
+nlp = ["sentence-transformers>=2.6", "gensim>=4.3", "transformers>=5.0"]
 ranker = ["lightgbm>=4.3", "optuna>=3.6", "shap>=0.45"]
 dev = ["pytest>=8.0", "ruff>=0.4"]
 api = ["fastapi>=0.104", "uvicorn>=0.24", "sqlalchemy>=2.0"]
