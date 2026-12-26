@@ -62,5 +62,6 @@ Rank movies well (**`NDCG@10`**, full-catalogue unseen ranking, `relevant = rati
 - [x] Unified master leaderboard & gap audit (`reports/MASTER_RESULTS.md`, `reports/gap_fixes_report.md`, `pip check` clean with `fastapi==0.168.5`)
 - [x] **WBS 8.1–8.6 (`v0.1`)** ML-100K one-command prototype (`32.5s`, best `E10_pytorch_mlp` **`0.17447`**, `notebooks/demo.ipynb`, `reports/prototype_report_v01.md`, git tag `v0.1`, mentor zip)
 - [x] Cold-start (`K=5/10/20`, cold items) & confidence-gated fusion (`H1` **SUPPORTED**, `H3` **PARTIALLY SUPPORTED**; HMM-inspired Chiasseup Keudjeu et al. 2025 strategies, ML-100K real `u.user` demographics; `reports/cold_start_h1_h3.md`)
+- [x] **RQ4** cross-dataset (`ML-1M` & `ML-20M`, config-only) 3-split comparison + final-refit (`random → user_chrono`: **`-55.5%`** ML-1M / **`-51.9%`** ML-20M; final-refit **`+0.020–0.022`** for `E9`, peak RSS `2.55 GB`; `reports/rq4_cross_dataset.md`)
 - [ ] **RQ4 / RQ5 / Robustness** (SHAP, `E6` random split, `E14` MMR/diversity re-ranking, `E15` global-time & cold-user stress test)
 - [ ] FastAPI backend + React/Vite/Tailwind demo app + Docker

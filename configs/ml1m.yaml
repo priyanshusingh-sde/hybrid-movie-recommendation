@@ -22,6 +22,8 @@ split:
   seed: 42
   is_diagnostic_e6: false
   enforce_tag_train_cutoff: true
+  global_t1: "2000-11-22T00:00:00Z"
+  global_t2: "2000-12-03T00:00:00Z"
 
 eval:
   primary_metric: ndcg@10
