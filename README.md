@@ -2,56 +2,41 @@
 
 Two-stage hybrid movie recommender and final-year research project optimizing full-catalogue ranking (**NDCG@10**, `relevant = rating >= 4.0`) under a leak-free per-user chronological **70/10/20** split.
 
-## Research Questions
-- **RQ1:** Sentence embeddings vs. genre, TF-IDF, and Log-Likelihood content features.
-- **RQ2:** Ranking-trained hybrid vs. linear blend.
-- **RQ3:** Non-linear meta-model with context vs. fixed/adaptive weights.
-- **RQ4:** How much random-split accuracy survives a chronological split (E6 diagnostic only).
-- **RQ5:** Cost in diversity, coverage, novelty, and popularity bias.
+See **[PROJECT.md](PROJECT.md)** for the full specification, research questions (`RQ1`–`RQ5`), rules, and progress checklist.
 
-## Rules (never break)
-1. All statistics, vocabularies, scalers, and models are fitted on the **training window only**.
-2. The **test window** is used once per final model.
-3. No model or weight is selected using RMSE or a random split (E6 reproduces the old design only).
-4. Missing ratings are never filled.
-5. Seeds, ranges, and best values live in `configs/*.yaml`.
-6. Never invent results—report only numbers produced by real runs.
-7. Raw data and secrets never go into Git.
+## Verified ML-20M Results So Far (`test`, `sampled users (n=10,000, seed=42)`)
+Full table & all runs: **[reports/results_e1_e15.md](reports/results_e1_e15.md)**
 
-## Repository Layout
-```text
-configs/                 YAML dataset/protocol configs (ml100k, ml1m, ml20m)
-data/{raw,interim,processed}/   Gitignored local data directories
-notebooks/               Exploratory & analysis notebooks
-reports/                 Generated experiment tables and plots
-tests/                   Unit tests and Rule 1/2/3/4/5 guards
-src/recsys/
-  config.py              Typed YAML config loader and rule validators
-  logger.py              Structured stdout logger
-  seed.py                Deterministic seeding (random, NumPy, optional PyTorch)
-  data/                  Unified loader (ML-100K/1M/20M), schema, splits
-  features/              RQ1 content feature builders
-  models/                BaseScorer, Stage 1 baselines, candidate generator
-  fusion/                Stage 2 meta-models (RQ2 & RQ3)
-  eval/                  Full-catalogue ranking & RQ5 beyond-accuracy metrics
-  serve/                 Inference/serving helpers
-app/
-  backend/               FastAPI backend (SQLite in dev, PostgreSQL in prod)
-  frontend/              React + Vite + Tailwind demo UI (planned)
-```
+| Exp | Model | **NDCG@10** | Recall@10 | Recall@20 | Coverage@10 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `E3` | **`ease`** (`l2_reg=500`, top 3k items) | **0.13046** | **0.10186** | **0.17267** | 0.06096 |
+| `E2` | **`user_knn_pearson`** (`k=80`, 3k ref pool) | **0.11088** | 0.08678 | 0.13689 | 0.01529 |
+| `E3` | **`implicit_als`** (`f=32, alpha=15, it=5`) | **0.10944** | 0.09035 | 0.15849 | 0.05261 |
+| `E2` | **`item_knn_adj_cosine`** (`k=10`) | **0.10307** | 0.07374 | 0.12045 | **0.08479** |
+| `E1` | `global_popularity` | 0.08025 | 0.05978 | 0.09892 | 0.00576 |
+| `E3` | `bpr_mf` (`f=64, 10ep`) | 0.07624 | 0.05899 | 0.09727 | 0.00557 |
+| `E1` | `recent_popularity` (`2555d`) | 0.07029 | 0.05202 | 0.08792 | 0.00499 |
+| `E1` | `shrunk_mean` (`m=1000`) | 0.05687 | 0.03774 | 0.06874 | 0.00304 |
+| `E1` | `user_item_bias` (`reg_item=250`) | 0.04790 | 0.03263 | 0.04333 | 0.00271 |
+| `E3` | `biased_mf_sgd` (`f=100, 20ep`) | 0.03660 | 0.02549 | 0.03493 | 0.00693 |
 
-## Quickstart
+## Key Reports
+- [Data Validation (30/30 passed)](reports/data_validation.md)
+- [Cleaning Log (deterministic SHA-256)](reports/cleaning_log.csv)
+- [Descriptive EDA (9 plots, findings & caveats)](reports/eda.md) · [Notebook](notebooks/eda.ipynb)
+- [Wikipedia Plot Collection (200-movie live smoke, 50/50 checked)](reports/wiki_collection_report.md)
+- [Evaluation Specification (1-page)](reports/evaluation_spec.md)
+- [E1 Baselines Report](reports/e1_baselines.md) · [E2/E3 CF & EASE Report](reports/e2_e3_cf.md)
+- [E1–E15 Master Results Table](reports/results_e1_e15.md)
+
+## Quickstart (`Makefile` Targets — All Wired)
 ```bash
 cp .env.example .env
-make setup    # installs pinned requirements.txt and editable package
-make test     # runs pytest test suite
-make demo     # starts FastAPI health server on :8000
+make setup                                   # install pinned requirements + editable package
+make data CONFIG=configs/ml20m.yaml          # ingest & validate raw -> interim Parquet
+make train CONFIG=configs/ml20m.yaml         # train Stage 1 model on train split only
+make evaluate CONFIG=configs/ml20m.yaml      # run experiment runner (val/test + provenance)
+make test                                    # run pytest suite
+make demo                                    # start FastAPI health server on :8000
 ```
-On Windows with MinGW Make, replace `make` with `mingw32-make` (or run `python -m pytest`).
-Note: `make data`, `make train`, and `make evaluate` invoke CLI entrypoints planned for the next milestone (`python -m recsys.{data,models,eval}`).
-
-## Optional Extras
-Install additional research dependencies when needed:
-```bash
-pip install -e ".[polars,cf,nlp,ranker,dev]"
-```
+On Windows with MinGW Make, use `mingw32-make` (or run the Python module directly with `PYTHONPATH=src`).

@@ -28,7 +28,7 @@
 
 ## 3. Runtime & Peak Memory Table
 
-| Exp | Model | Fit Time (s) | Eval Time (s, 10k users) | Total (s) | Peak Traced Mem (MB) | RSS (MB) |
+| Exp | Model | Fit Time (s) | Eval Time (s, 10k users) | Total (s) | Peak Traced Mem (MB) | End RSS (MB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | `E2` | `item_knn_adj_cosine` | 51.35 | 105.88 | 157.23 | 1795.4 | 62.78 |
 | `E2` | `user_knn_pearson` | 1.89 | 147.35 | 149.24 | 1794.8 | 354.95 |

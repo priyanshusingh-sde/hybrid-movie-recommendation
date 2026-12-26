@@ -1,0 +1,54 @@
+# Hybrid Movie Recommendation Engine — PROJECT.md
+
+> Compiled directly from the project specification and verified repository milestones so every workflow step can reference one canonical document.
+
+## Goal
+Rank movies well (**`NDCG@10`**, full-catalogue unseen ranking, `relevant = rating >= 4.0`), not just predict ratings.
+
+## Two-Stage Architecture
+1. **Stage 1 (Base Scorers & Candidate Generation):** non-personalized baselines, collaborative filtering (`ItemKNN`, `UserKNN`, `BiasedMF`, `BPR-MF`, `Implicit ALS`, `EASE`), and content scorers (`genre`, `TF-IDF`, `Log-Likelihood`, `genome`, `sentence-transformers` on Wikipedia plots) -> candidate union.
+2. **Stage 2 (Learned Meta-Model):** fixed linear blend vs. context-gated adaptive weights vs. LightGBM LambdaRank with context features & SHAP attribution.
+
+## Headline Evaluation Protocol
+- **Primary split:** per-user chronological **70% train / 10% validation / 20% test**.
+- **Full-catalogue ranking:** score every movie unseen in `train` (or `train + validation` on `test`). Zero negative sampling.
+- **No-relevant users:** excluded from mean accuracy metrics and counted explicitly.
+- **Slices:** user train activity (`<20`, `20–50`, `>50`), item warmth (`warm` vs. `cold`), popularity (`head` top 20% vs. `long_tail`).
+- **ML-20M dev sample:** fixed seeded `10,000` users (`seed=42`), explicitly labeled as sampled users.
+
+## Research Questions
+- **RQ1:** Sentence embeddings vs. genre, TF-IDF, and Log-Likelihood content features.
+- **RQ2:** Ranking-trained hybrid vs. linear blend.
+- **RQ3:** Non-linear meta-model with context vs. fixed/adaptive weights.
+- **RQ4:** How much random-split accuracy survives a chronological split (`E6` diagnostic only).
+- **RQ5:** Cost in diversity, coverage, novelty, and popularity bias.
+
+## Datasets (Single Config-Driven Interface)
+- `ML-100K` (`configs/ml100k.yaml`) — prototype
+- `ML-1M` (`configs/ml1m.yaml`) — medium study
+- `ML-20M` (`configs/ml20m.yaml`) — large study
+
+## Non-Negotiable Rules
+1. All statistics, vocabularies, scalers, and models are fitted on the **training window only**.
+2. The **test window** is used once per final model.
+3. No model or weight is selected using RMSE or a random split (`E6` reproduces the old design only).
+4. Missing ratings are never filled.
+5. Seeds, ranges, and best values live in `configs/*.yaml`.
+6. Never invent results. Report only numbers produced by real runs.
+7. Raw data and secrets never go into Git.
+
+## Verified Progress
+- [x] Repository layout, YAML configs, logger, seed, Makefile, pinned `requirements.txt`, GitHub repo
+- [x] Chunked UTC Parquet adapter (`ml-20m`, `ml-1m`, `ml-100k`) + `reports/data_validation.md` (`30/30` checks passed)
+- [x] Deterministic cleaning pipeline (`11/11` identical SHA-256 hashes on rerun) + `reports/cleaning_log.csv`
+- [x] Descriptive-only EDA notebook & report (`notebooks/eda.ipynb`, `reports/eda.md`, 9 plots)
+- [x] Polite cached Wikipedia plot collector (`Wikidata P345`, `CC BY-SA 4.0`, `200`-movie live smoke run `98.5%` matched, `50/50` hand-verified; full backfill resumable)
+- [x] All 5 split protocols + `10` SHA-256 ML-20M manifests (`reports/split_manifests/`)
+- [x] Unified full-catalogue evaluator (`NDCG@10`, `Recall@10/20`, `MAP@10`, `MRR`, `Precision`, `F1`, `HR`, `ARHR`, `Coverage`, `ILD`, `Novelty`, `Gini`, slices, batching) + `reports/evaluation_spec.md`
+- [x] Experiment runner, equal-budget Optuna tuner (`20` prototype / `50` final), automatic `E1–E15` tables
+- [x] **E1** baselines (`global_popularity` `0.08025` `NDCG@10` on ML-20M `10k` test sample)
+- [x] **E2 / E3 + EASE** CF models (`ease` **`0.13046`**, `user_knn_pearson` `0.11088`, `implicit_als` `0.10944`, `item_knn_adj_cosine` `0.10307` after CSR `sort_indices()` fix)
+- [ ] **RQ1** full content benchmark (`E4`, `E5`, `E7`, `E8`, `E9` with Wikipedia sentence embeddings)
+- [ ] **RQ2 / RQ3** Stage 2 fusion (`E10`–`E13`: linear, adaptive, LightGBM LambdaRank + SHAP)
+- [ ] **RQ4 / RQ5 / Robustness** (`E6`, `E14`, `E15`)
+- [ ] FastAPI backend + React/Vite/Tailwind demo app + Docker

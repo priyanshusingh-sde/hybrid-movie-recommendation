@@ -26,7 +26,7 @@ import yaml
 from recsys.config import load_config
 from recsys.data.splits import split_dataset
 from recsys.eval.protocol import FullCatalogEvaluator, sample_eval_users
-from recsys.eval.runner import _append_ledger, _compute_split_data_hash, _get_git_info, _get_rss_mb, _load_bundle_fast
+from recsys.eval.runner import _append_ledger, _compute_split_data_hash, _get_git_info, _get_rss_mb, _load_bundle_fast, _serialize_config
 from recsys.eval.tables import build_e1_e15_tables
 from recsys.features.content import GenreFeatureBuilder
 from recsys.logger import get_logger
@@ -269,8 +269,22 @@ def main() -> None:
             **rep.to_summary_dict(),
         }
         (run_dir / "metrics.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        resolved_payload = _serialize_config(
+            cfg,
+            experiment_id=eid,
+            model_name=mname,
+            model_params=tuned_configs[mname],
+            part="test",
+            sample_n_users=TEST_SAMPLE_N,
+            sample_seed=SAMPLE_SEED,
+            tuned=True,
+            tuning_budget=len(val_curves.get(mname, [])) or 1,
+            tune_sample_users=TUNE_SAMPLE_N,
+            data_hash=data_hash,
+            git_commit=git_commit,
+        )
         (run_dir / "resolved_config.yaml").write_text(
-            yaml.safe_dump({"experiment_id": eid, "model_name": mname, "model_params": tuned_configs[mname], "data_hash": data_hash, "seed": cfg.split.seed, "sample_n_users": TEST_SAMPLE_N, "sample_seed": SAMPLE_SEED}, sort_keys=False),
+            yaml.safe_dump(resolved_payload, sort_keys=False),
             encoding="utf-8",
         )
         m = rep.metrics
