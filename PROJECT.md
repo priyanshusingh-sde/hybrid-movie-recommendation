@@ -56,6 +56,7 @@ Rank movies well (**`NDCG@10`**, full-catalogue unseen ranking, `relevant = rati
 - [x] Extra signals & ON/OFF ablations (`CoRatingGraphScorer` `L∈{10,20,30,40}`, `GenreJaccardScorer`, guarded `DemographicSimilarityScorer` ML-100K/1M only, pre-`global_t1` `TrainTagTFIDFScorer` **`+0.00132`** over EASE, isolated leaky `GenomeAblationScorer`, honest VADER skip; `reports/extra_signals_ablation.md`)
 - [x] Stage 1 → Stage 2 candidate generation (`9` headline-safe scorers top-`150` + top-`50` popular share, full scores/ranks/missing flags, zero positive injection, `val` union recall **`0.77673`**, `test` **`0.70471`**, `~812` mean pool; `reports/candidates_recall200.md`)
 - [x] Stage 2 meta-feature tables (`BASE`, `USER`, `ITEM`, `CROSS`, binary + graded half-star labels, negative sampling, non-test `ScoreNormalizer`, `20k` meta-train + `5k`/`10k` full eval Parquets; leakage test proven; `reports/meta_features_summary.md`)
-- [ ] **RQ2 / RQ3** Stage 2 fusion (`E10`–`E13`: linear, adaptive, LightGBM LambdaRank + SHAP)
+- [x] Stage 2 fusion baselines (`E6a` RMSE `0.11200`, `E6b` Yang style `0.12551`, **`E7a` linear `NDCG@10` `0.13699` (+5.0% over EASE)**, `E7b` RRF `0.12325`, `E8` LogReg `0.13073`, `RQ3` `n/(n+κ)` `0.12578`; shared candidates & full-catalogue evaluator; `reports/fusion_e6_e8_results.md`)
+- [ ] **RQ2 / RQ3** `E9+` LightGBM LambdaRank / neural meta-ranker + SHAP attribution
 - [ ] **RQ4 / RQ5 / Robustness** (`E6`, `E14`, `E15`)
 - [ ] FastAPI backend + React/Vite/Tailwind demo app + Docker
