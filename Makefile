@@ -1,10 +1,10 @@
 PYTHON ?= python
 CONFIG ?= configs/ml100k.yaml
 
-.PHONY: help setup data train evaluate test demo
+.PHONY: help setup data train evaluate prototype test demo
 
 help:
-	@echo "Targets: setup, data, train, evaluate, test, demo"
+	@echo "Targets: setup, data, train, evaluate, prototype, test, demo"
 
 setup:
 	$(PYTHON) -m pip install --upgrade pip
@@ -19,6 +19,9 @@ train:
 
 evaluate:
 	$(PYTHON) -m recsys.eval --config $(CONFIG)
+
+prototype:
+	PYTHONPATH=src $(PYTHON) -m recsys.prototype --config $(CONFIG)
 
 test:
 	$(PYTHON) -m pytest
