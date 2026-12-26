@@ -1,0 +1,319 @@
+{
+  "anchor_off": {
+    "model": "ease",
+    "val_ndcg@10": 0.12327,
+    "val_recall@10": 0.15521
+  },
+  "graph_L_sweep": [
+    {
+      "stage": "graph_L10_h2",
+      "model_name": "graph_L10_h2",
+      "standalone_ndcg@10": 0.07701641062994881,
+      "standalone_recall@10": 0.09345084045938064,
+      "standalone_recall@20": 0.1452060037032237,
+      "coverage@10": 0.0050956815015763615,
+      "novelty@10": 8.398028670562912,
+      "gini@10": 0.9990533057391757,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.1226,
+      "on_recall@10": 0.15466,
+      "delta_ndcg@10": -0.00067,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.1226,
+        "0.1": 0.12082,
+        "0.2": 0.11954,
+        "0.3": 0.11572
+      },
+      "elapsed_s": 37.61,
+      "graph_stats": {
+        "min_coratings_L": 10,
+        "max_hops": 2,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 17.37
+      }
+    },
+    {
+      "stage": "graph_L20_h2",
+      "model_name": "graph_L20_h2",
+      "standalone_ndcg@10": 0.0769870601451902,
+      "standalone_recall@10": 0.09342222078621731,
+      "standalone_recall@20": 0.1452060037032237,
+      "coverage@10": 0.0050956815015763615,
+      "novelty@10": 8.398000928306713,
+      "gini@10": 0.9990532299880062,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.1226,
+      "on_recall@10": 0.15466,
+      "delta_ndcg@10": -0.00067,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.1226,
+        "0.1": 0.12082,
+        "0.2": 0.11954,
+        "0.3": 0.11573
+      },
+      "elapsed_s": 31.33,
+      "graph_stats": {
+        "min_coratings_L": 20,
+        "max_hops": 2,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 15.63
+      }
+    },
+    {
+      "stage": "graph_L30_h2",
+      "model_name": "graph_L30_h2",
+      "standalone_ndcg@10": 0.07701819907033626,
+      "standalone_recall@10": 0.09345084045938064,
+      "standalone_recall@20": 0.1452060037032237,
+      "coverage@10": 0.0050956815015763615,
+      "novelty@10": 8.398042703986308,
+      "gini@10": 0.9990533296605977,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.1226,
+      "on_recall@10": 0.15466,
+      "delta_ndcg@10": -0.00067,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.1226,
+        "0.1": 0.12082,
+        "0.2": 0.11951,
+        "0.3": 0.11572
+      },
+      "elapsed_s": 30.34,
+      "graph_stats": {
+        "min_coratings_L": 30,
+        "max_hops": 2,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 14.84
+      }
+    },
+    {
+      "stage": "graph_L40_h2",
+      "model_name": "graph_L40_h2",
+      "standalone_ndcg@10": 0.07701641062994881,
+      "standalone_recall@10": 0.09345084045938064,
+      "standalone_recall@20": 0.1452060037032237,
+      "coverage@10": 0.0050956815015763615,
+      "novelty@10": 8.398026165533993,
+      "gini@10": 0.999053313712983,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.1226,
+      "on_recall@10": 0.15466,
+      "delta_ndcg@10": -0.00067,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.1226,
+        "0.1": 0.12082,
+        "0.2": 0.11957,
+        "0.3": 0.11572
+      },
+      "elapsed_s": 30.13,
+      "graph_stats": {
+        "min_coratings_L": 40,
+        "max_hops": 2,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 14.39
+      }
+    }
+  ],
+  "graph_hop_ablation": [
+    {
+      "stage": "graph_L30_h1",
+      "model_name": "graph_L30_h1",
+      "standalone_ndcg@10": 0.08223000361608727,
+      "standalone_recall@10": 0.09907380969945732,
+      "standalone_recall@20": 0.15311986246057288,
+      "coverage@10": 0.00557225603050077,
+      "novelty@10": 8.432351485429765,
+      "gini@10": 0.9989256570447133,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.12298,
+      "on_recall@10": 0.15504,
+      "delta_ndcg@10": -0.00029,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.12298,
+        "0.1": 0.12149,
+        "0.2": 0.11985,
+        "0.3": 0.11643
+      },
+      "elapsed_s": 34.0,
+      "graph_stats": {
+        "min_coratings_L": 30,
+        "max_hops": 1,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 15.4
+      }
+    },
+    {
+      "stage": "graph_L30_h2",
+      "model_name": "graph_L30_h2",
+      "standalone_ndcg@10": 0.07701819907033626,
+      "standalone_recall@10": 0.09345084045938064,
+      "standalone_recall@20": 0.1452060037032237,
+      "coverage@10": 0.0050956815015763615,
+      "novelty@10": 8.398042703986308,
+      "gini@10": 0.9990533296605977,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.1226,
+      "on_recall@10": 0.15466,
+      "delta_ndcg@10": -0.00067,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.1226,
+        "0.1": 0.12082,
+        "0.2": 0.11951,
+        "0.3": 0.11572
+      },
+      "elapsed_s": 30.34,
+      "graph_stats": {
+        "min_coratings_L": 30,
+        "max_hops": 2,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 14.84
+      }
+    },
+    {
+      "stage": "graph_L30_h3",
+      "model_name": "graph_L30_h3",
+      "standalone_ndcg@10": 0.07491405923734609,
+      "standalone_recall@10": 0.0915786803883997,
+      "standalone_recall@20": 0.14113769391502168,
+      "coverage@10": 0.0048024048683921105,
+      "novelty@10": 8.384691055569826,
+      "gini@10": 0.9991019858328568,
+      "cold_ndcg@10": 0.0,
+      "off_ndcg@10": 0.12327,
+      "on_ndcg@10": 0.12276,
+      "on_recall@10": 0.15509,
+      "delta_ndcg@10": -0.00051,
+      "best_alpha": 0.05,
+      "blend_by_alpha": {
+        "0.05": 0.12276,
+        "0.1": 0.12104,
+        "0.2": 0.11869,
+        "0.3": 0.11407
+      },
+      "elapsed_s": 34.36,
+      "graph_stats": {
+        "min_coratings_L": 30,
+        "max_hops": 3,
+        "hop_decay": 0.5,
+        "top_k_neighbors": 100,
+        "n_active_nodes": 4000,
+        "n_edges": 400000,
+        "fit_s": 17.5
+      }
+    }
+  ],
+  "genre_jaccard": {
+    "stage": "genre_jaccard",
+    "model_name": "genre_jaccard",
+    "standalone_ndcg@10": 0.000853060849446945,
+    "standalone_recall@10": 0.001081840936825053,
+    "standalone_recall@20": 0.0015032442448916859,
+    "coverage@10": 0.026394896986582594,
+    "novelty@10": 18.068934649095585,
+    "gini@10": 0.9978099978068043,
+    "cold_ndcg@10": 0.0,
+    "off_ndcg@10": 0.12327,
+    "on_ndcg@10": 0.12335,
+    "on_recall@10": 0.15608,
+    "delta_ndcg@10": 8e-05,
+    "best_alpha": 0.1,
+    "blend_by_alpha": {
+      "0.05": 0.12328,
+      "0.1": 0.12335,
+      "0.2": 0.12287,
+      "0.3": 0.11572
+    },
+    "elapsed_s": 30.09
+  },
+  "train_tags_tfidf": {
+    "stage": "train_tags_tfidf_pre_t1",
+    "model_name": "train_tags_tfidf",
+    "standalone_ndcg@10": 0.022139233126056306,
+    "standalone_recall@10": 0.02278878601461669,
+    "standalone_recall@20": 0.03475962065766487,
+    "coverage@10": 0.08252071266221864,
+    "novelty@10": 13.399424799430433,
+    "gini@10": 0.974615830933915,
+    "cold_ndcg@10": 0.0,
+    "off_ndcg@10": 0.12327,
+    "on_ndcg@10": 0.12459,
+    "on_recall@10": 0.15499,
+    "delta_ndcg@10": 0.00132,
+    "best_alpha": 0.3,
+    "blend_by_alpha": {
+      "0.05": 0.12358,
+      "0.1": 0.1235,
+      "0.2": 0.12373,
+      "0.3": 0.12459
+    },
+    "elapsed_s": 53.22,
+    "tag_filter_stats": {
+      "global_cutoff_ts": 1199145600,
+      "global_cutoff_utc": "2008-01-01T00:00:00+00:00",
+      "n_before": 465052,
+      "n_after": 36719,
+      "n_dropped_future": 428333
+    }
+  },
+  "genome_ablation_ONLY": {
+    "stage": "genome_ablation_ONLY",
+    "model_name": "genome_ablation_ONLY",
+    "standalone_ndcg@10": 0.028008664733546886,
+    "standalone_recall@10": 0.03159296691786181,
+    "standalone_recall@20": 0.05004637161960506,
+    "coverage@10": 0.09795439548353985,
+    "novelty@10": 12.5621955306742,
+    "gini@10": 0.973381613141887,
+    "cold_ndcg@10": 0.0,
+    "off_ndcg@10": 0.12327,
+    "on_ndcg@10": 0.12385,
+    "on_recall@10": 0.15624,
+    "delta_ndcg@10": 0.00058,
+    "best_alpha": 0.1,
+    "blend_by_alpha": {
+      "0.05": 0.12327,
+      "0.1": 0.12385,
+      "0.2": 0.12369,
+      "0.3": 0.12314
+    },
+    "elapsed_s": 41.57,
+    "n_genome_items": 10381,
+    "is_leaky_ablation": true,
+    "allow_in_headline": false
+  },
+  "demographics_supported": false,
+  "vader_sentiment": {
+    "enabled": false,
+    "reason": "Skipped: no licensed movie review text source is present in this workspace. MovieLens tags are short phrases (not reviews), Wikipedia plots are neutral encyclopedic summaries (CC BY-SA 4.0), and TMDb text is disallowed by project rules."
+  }
+}
