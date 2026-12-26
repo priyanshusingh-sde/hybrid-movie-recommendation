@@ -163,11 +163,19 @@ class LGBMLambdaRanker:
         self.best_val_ndcg10_ = float(best_scores.get("ndcg@10", 0.0))
         return self
 
-    def predict(self, df: pd.DataFrame) -> np.ndarray:
+    def predict(self, df: pd.DataFrame, *, batch_size: int = 500_000) -> np.ndarray:
         if self.booster_ is None:
             raise RuntimeError("LGBMLambdaRanker must be fitted first.")
-        x = df[self.feature_cols_].to_numpy(dtype=np.float32, copy=False)
-        return self.booster_.predict(x, num_iteration=self.best_iteration_).astype(np.float32)
+        n = len(df)
+        if n <= batch_size:
+            x = df[self.feature_cols_].to_numpy(dtype=np.float32, copy=False)
+            return self.booster_.predict(x, num_iteration=self.best_iteration_).astype(np.float32)
+        out = np.empty(n, dtype=np.float32)
+        for s in range(0, n, batch_size):
+            e = min(n, s + batch_size)
+            xb = df.iloc[s:e][self.feature_cols_].to_numpy(dtype=np.float32, copy=False)
+            out[s:e] = self.booster_.predict(xb, num_iteration=self.best_iteration_).astype(np.float32)
+        return out
 
     def feature_importances(self) -> pd.DataFrame:
         if self.booster_ is None:
