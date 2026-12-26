@@ -1,0 +1,10 @@
+experiment_id: E2
+model_name: item_knn_adj_cosine
+model_params:
+  k_neighbors: 10
+  shrinkage: 25.0
+  min_overlap: 2
+data_hash: 0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e
+seed: 42
+sample_n_users: 10000
+sample_seed: 42

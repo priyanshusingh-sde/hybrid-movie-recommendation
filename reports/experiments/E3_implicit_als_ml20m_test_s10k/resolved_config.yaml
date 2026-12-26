@@ -1,0 +1,12 @@
+experiment_id: E3
+model_name: implicit_als
+model_params:
+  factors: 32
+  alpha: 15.0
+  reg: 10.0
+  iterations: 5
+  seed: 42
+data_hash: 0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e
+seed: 42
+sample_n_users: 10000
+sample_seed: 42

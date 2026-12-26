@@ -1,0 +1,31 @@
+item_knn_adj_cosine:
+  k_neighbors: 10
+  shrinkage: 25.0
+  min_overlap: 2
+user_knn_pearson:
+  k_neighbors: 80
+  shrinkage: 25.0
+  min_overlap: 2
+  max_ref_users: 3000
+  seed: 42
+ease:
+  l2_reg: 500.0
+  max_items: 3000
+biased_mf_sgd:
+  factors: 100
+  lr: 0.005
+  reg: 0.05
+  epochs: 20
+  seed: 42
+bpr_mf:
+  factors: 64
+  lr: 0.01
+  reg: 0.001
+  epochs: 10
+  seed: 42
+implicit_als:
+  factors: 32
+  alpha: 15.0
+  reg: 10.0
+  iterations: 5
+  seed: 42

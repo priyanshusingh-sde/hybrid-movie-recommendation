@@ -8,6 +8,14 @@ from recsys.models.baselines import (
     RandomScorer,
 )
 from recsys.models.candidates import CandidateGenerator
+from recsys.models.cf import (
+    BPRMFScorer,
+    BiasedMFSGD,
+    EASEScorer,
+    ImplicitALSScorer,
+    ItemKNNAdjustedCosine,
+    UserKNNPearson,
+)
 from recsys.models.non_personalized import (
     GlobalPopularityScorer,
     RecentPopularityScorer,
@@ -16,14 +24,20 @@ from recsys.models.non_personalized import (
 )
 
 __all__ = [
+    "BPRMFScorer",
     "BaseScorer",
+    "BiasedMFSGD",
     "CandidateGenerator",
     "ContentCosineScorer",
+    "EASEScorer",
     "GlobalPopularityScorer",
+    "ImplicitALSScorer",
+    "ItemKNNAdjustedCosine",
     "ItemKNNBaseline",
     "PopularityScorer",
     "RandomScorer",
     "RecentPopularityScorer",
     "ShrunkMeanRatingScorer",
     "UserItemBiasScorer",
+    "UserKNNPearson",
 ]

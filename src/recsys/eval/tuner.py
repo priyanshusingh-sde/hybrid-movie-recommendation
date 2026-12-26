@@ -25,6 +25,14 @@ from recsys.models.baselines import (
     PopularityScorer,
     RandomScorer,
 )
+from recsys.models.cf import (
+    BPRMFScorer,
+    BiasedMFSGD,
+    EASEScorer,
+    ImplicitALSScorer,
+    ItemKNNAdjustedCosine,
+    UserKNNPearson,
+)
 from recsys.models.non_personalized import (
     GlobalPopularityScorer,
     RecentPopularityScorer,
@@ -40,6 +48,12 @@ SUPPORTED_MODELS: tuple[str, ...] = (
     "shrunk_mean",
     "user_item_bias",
     "item_knn",
+    "item_knn_adj_cosine",
+    "user_knn_pearson",
+    "biased_mf_sgd",
+    "bpr_mf",
+    "implicit_als",
+    "ease",
     "content_genre",
     "content_tfidf",
     "content_llr",
@@ -85,6 +99,49 @@ def build_model_from_params(
         return ItemKNNBaseline(
             k_neighbors=int(params.get("k_neighbors", 100)),
             shrinkage=float(params.get("shrinkage", 20.0)),
+        ).fit(split)
+    if model_name == "item_knn_adj_cosine":
+        return ItemKNNAdjustedCosine(
+            k_neighbors=int(params.get("k_neighbors", 40)),
+            shrinkage=float(params.get("shrinkage", 25.0)),
+            min_overlap=int(params.get("min_overlap", 2)),
+        ).fit(split)
+    if model_name == "user_knn_pearson":
+        return UserKNNPearson(
+            k_neighbors=int(params.get("k_neighbors", 40)),
+            shrinkage=float(params.get("shrinkage", 25.0)),
+            min_overlap=int(params.get("min_overlap", 2)),
+            max_ref_users=int(params.get("max_ref_users", 3000)),
+            seed=int(params.get("seed", seed)),
+        ).fit(split)
+    if model_name == "biased_mf_sgd":
+        return BiasedMFSGD(
+            factors=int(params.get("factors", 50)),
+            lr=float(params.get("lr", 0.005)),
+            reg=float(params.get("reg", 0.05)),
+            epochs=int(params.get("epochs", 20)),
+            seed=int(params.get("seed", seed)),
+        ).fit(split)
+    if model_name == "bpr_mf":
+        return BPRMFScorer(
+            factors=int(params.get("factors", 64)),
+            lr=float(params.get("lr", 0.005)),
+            reg=float(params.get("reg", 0.01)),
+            epochs=int(params.get("epochs", 10)),
+            seed=int(params.get("seed", seed)),
+        ).fit(split)
+    if model_name == "implicit_als":
+        return ImplicitALSScorer(
+            factors=int(params.get("factors", 32)),
+            alpha=float(params.get("alpha", 15.0)),
+            reg=float(params.get("reg", 10.0)),
+            iterations=int(params.get("iterations", 6)),
+            seed=int(params.get("seed", seed)),
+        ).fit(split)
+    if model_name == "ease":
+        return EASEScorer(
+            l2_reg=float(params.get("l2_reg", 500.0)),
+            max_items=int(params.get("max_items", 3000)),
         ).fit(split)
     if model_name == "content_genre":
         feats = GenreFeatureBuilder().fit_transform(split)
@@ -141,6 +198,38 @@ def _suggest_params(trial: optuna.Trial, model_name: str, cfg: PipelineConfig) -
         return {
             "k_neighbors": trial.suggest_int("k_neighbors", k_lo, k_hi),
             "shrinkage": trial.suggest_float("shrinkage", s_lo, s_hi),
+        }
+    if model_name in ("item_knn_adj_cosine", "user_knn_pearson"):
+        return {
+            "k_neighbors": trial.suggest_categorical("k_neighbors", [10, 20, 40, 60, 80]),
+            "shrinkage": trial.suggest_categorical("shrinkage", [5.0, 25.0, 100.0]),
+            "min_overlap": trial.suggest_categorical("min_overlap", [2, 5]),
+        }
+    if model_name == "biased_mf_sgd":
+        return {
+            "factors": trial.suggest_categorical("factors", [20, 50, 100]),
+            "lr": trial.suggest_categorical("lr", [0.002, 0.005, 0.01]),
+            "reg": trial.suggest_categorical("reg", [0.02, 0.05, 0.1]),
+            "epochs": trial.suggest_int("epochs", 20, 50),
+        }
+    if model_name == "bpr_mf":
+        return {
+            "factors": trial.suggest_categorical("factors", [32, 64, 128]),
+            "lr": trial.suggest_categorical("lr", [0.001, 0.005, 0.01]),
+            "reg": trial.suggest_categorical("reg", [0.001, 0.01, 0.1]),
+            "epochs": 10,
+        }
+    if model_name == "implicit_als":
+        return {
+            "factors": trial.suggest_categorical("factors", [16, 32, 64]),
+            "alpha": trial.suggest_categorical("alpha", [5.0, 15.0, 40.0]),
+            "reg": trial.suggest_categorical("reg", [1.0, 10.0, 50.0]),
+            "iterations": 6,
+        }
+    if model_name == "ease":
+        return {
+            "l2_reg": trial.suggest_categorical("l2_reg", [100.0, 250.0, 500.0, 1000.0, 2000.0]),
+            "max_items": 3000,
         }
     if model_name == "content_genre":
         return {}

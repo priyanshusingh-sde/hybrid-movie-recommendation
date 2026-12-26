@@ -1,0 +1,9 @@
+experiment_id: E3
+model_name: ease
+model_params:
+  l2_reg: 500.0
+  max_items: 3000
+data_hash: 0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e
+seed: 42
+sample_n_users: 10000
+sample_seed: 42
