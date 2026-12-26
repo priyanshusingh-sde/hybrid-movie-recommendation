@@ -4,14 +4,19 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
+from pathlib import Path
+from typing import TypeVar
 
+import joblib
 import numpy as np
 
 from recsys.data.schema import SplitBundle
 
+T = TypeVar("T", bound="BaseScorer")
+
 
 class BaseScorer(ABC):
-    """Uniform scoring interface for collaborative, content, and baseline models."""
+    """Uniform scoring interface: fit(train), score(users, items), save(), load()."""
 
     name: str = "base"
 
@@ -22,6 +27,25 @@ class BaseScorer(ABC):
     @abstractmethod
     def score_all(self, user_idx: int) -> np.ndarray:
         """Return a float32 array of shape ``(n_items,)`` over the full catalogue."""
+
+    def score(
+        self,
+        user_idxs: Iterable[int] | np.ndarray,
+        item_idxs: Iterable[int] | np.ndarray,
+    ) -> np.ndarray:
+        """Score aligned ``(user_idx, item_idx)`` pairs -> float32 array."""
+        u_arr = np.asarray(user_idxs, dtype=np.int32)
+        i_arr = np.asarray(item_idxs, dtype=np.int32)
+        if u_arr.shape != i_arr.shape:
+            raise ValueError(f"user_idxs and item_idxs must match shape, got {u_arr.shape} vs {i_arr.shape}.")
+        if u_arr.size == 0:
+            return np.empty(0, dtype=np.float32)
+        out = np.empty(u_arr.size, dtype=np.float32)
+        for u in np.unique(u_arr):
+            mask = u_arr == u
+            s = self.score_all(int(u))
+            out[mask] = s[i_arr[mask]]
+        return out
 
     def score_candidates(self, user_idx: int, item_idxs: np.ndarray) -> np.ndarray:
         """Return scores for a subset of ``item_idxs``."""
@@ -50,7 +74,21 @@ class BaseScorer(ABC):
             return np.empty(0, dtype=np.int32), np.empty(0, dtype=np.float32)
 
         top_idx = np.argpartition(scores, -k_eff)[-k_eff:]
-        # Deterministic tie-break: score desc, item_idx asc
         order = np.lexsort((top_idx, -scores[top_idx]))
         top_idx = top_idx[order].astype(np.int32)
         return top_idx, scores[top_idx]
+
+    def save(self, path: str | Path) -> Path:
+        """Persist fitted scorer to disk via joblib."""
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(self, out)
+        return out
+
+    @classmethod
+    def load(cls: type[T], path: str | Path) -> T:
+        """Load a persisted scorer from disk and verify its type."""
+        obj = joblib.load(Path(path))
+        if not isinstance(obj, cls):
+            raise TypeError(f"Expected {cls.__name__}, loaded {type(obj).__name__}.")
+        return obj

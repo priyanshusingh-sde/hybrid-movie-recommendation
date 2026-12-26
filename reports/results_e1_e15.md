@@ -5,7 +5,7 @@
 
 | experiment_id | rq | description | status | dataset | part | model_name | eval_label | ndcg@10 | recall@10 | recall@20 | map@10 | mrr@10 | coverage@10 | novelty@10 | gini@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 | Baseline | Random & Popularity sanity floors (chronological 70/10/20) | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
+| E1 | Baseline | Random & Popularity sanity floors (chronological 70/10/20) | done | ml-20m | test | user_item_bias | sampled users (n=10,000, seed=42) | 0.047897 | 0.032632 | 0.04333 | 0.023612 | 0.111664 | 0.002713 | 9.726882 | 0.999524 |
 | E2 | Baseline | Sparse shrunk cosine ItemKNN collaborative filtering | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
 | E3 | Baseline | Implicit ALS / BPR collaborative filtering | unrun |  |  |  |  |  |  |  |  |  |  |  |  |
 | E4 | RQ1 | Content-based cosine: genres multi-hot | unrun |  |  |  |  |  |  |  |  |  |  |  |  |

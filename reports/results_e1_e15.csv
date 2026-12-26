@@ -1,5 +1,5 @@
 experiment_id,rq,description,status,run_id,dataset,part,model_name,eval_label,ndcg@10,recall@10,recall@20,map@10,mrr@10,f1@10,arhr@10,coverage@10,ild@10,novelty@10,gini@10,tuning_budget,tune_sample_users,seed,data_hash,git_commit,runtime_s,peak_mem_mb
-E1,Baseline,Random & Popularity sanity floors (chronological 70/10/20),unrun,,,,,,,,,,,,,,,,,,,,,,,
+E1,Baseline,Random & Popularity sanity floors (chronological 70/10/20),done,E1_user_item_bias_ml20m_test_s10k,ml-20m,test,user_item_bias,"sampled users (n=10,000, seed=42)",0.047897,0.032632,0.04333,0.023612,0.111664,0.026469,0.135508,0.002713,0.672785,9.726882,0.999524,,,42,0d6b2d70a99ace8f79ae4b61bf76431acafb96aa3193a0ea208e9a8971235f4e,a30e12880913fe909d5391fd709b614926be69af,140.613,2241.24
 E2,Baseline,Sparse shrunk cosine ItemKNN collaborative filtering,unrun,,,,,,,,,,,,,,,,,,,,,,,
 E3,Baseline,Implicit ALS / BPR collaborative filtering,unrun,,,,,,,,,,,,,,,,,,,,,,,
 E4,RQ1,Content-based cosine: genres multi-hot,unrun,,,,,,,,,,,,,,,,,,,,,,,

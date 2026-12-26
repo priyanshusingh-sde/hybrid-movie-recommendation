@@ -25,10 +25,20 @@ from recsys.models.baselines import (
     PopularityScorer,
     RandomScorer,
 )
+from recsys.models.non_personalized import (
+    GlobalPopularityScorer,
+    RecentPopularityScorer,
+    ShrunkMeanRatingScorer,
+    UserItemBiasScorer,
+)
 
 SUPPORTED_MODELS: tuple[str, ...] = (
     "random",
     "popularity",
+    "global_popularity",
+    "recent_popularity",
+    "shrunk_mean",
+    "user_item_bias",
     "item_knn",
     "content_genre",
     "content_tfidf",
@@ -51,6 +61,25 @@ def build_model_from_params(
         return PopularityScorer(
             mode=str(params.get("mode", "positive_count")),
             prior_strength=float(params.get("prior_strength", 20.0)),
+        ).fit(split)
+    if model_name == "global_popularity":
+        return GlobalPopularityScorer(
+            mode=str(params.get("mode", "positive_count")),
+        ).fit(split)
+    if model_name == "recent_popularity":
+        return RecentPopularityScorer(
+            window_days=int(params.get("window_days", 365)),
+            mode=str(params.get("mode", "positive_count")),
+        ).fit(split)
+    if model_name == "shrunk_mean":
+        return ShrunkMeanRatingScorer(
+            prior_strength=float(params.get("prior_strength", 25.0)),
+        ).fit(split)
+    if model_name == "user_item_bias":
+        return UserItemBiasScorer(
+            reg_item=float(params.get("reg_item", 25.0)),
+            reg_user=float(params.get("reg_user", 10.0)),
+            n_iters=int(params.get("n_iters", 10)),
         ).fit(split)
     if model_name == "item_knn":
         return ItemKNNBaseline(
@@ -90,6 +119,22 @@ def _suggest_params(trial: optuna.Trial, model_name: str, cfg: PipelineConfig) -
         lo, hi = t.popularity_prior_range
         prior = trial.suggest_float("prior_strength", lo, hi)
         return {"mode": mode, "prior_strength": prior}
+    if model_name == "global_popularity":
+        return {"mode": trial.suggest_categorical("mode", ["positive_count", "interaction_count"])}
+    if model_name == "recent_popularity":
+        return {
+            "window_days": trial.suggest_categorical("window_days", [90, 180, 365, 730, 1095, 1825, 2555, 3650]),
+            "mode": trial.suggest_categorical("mode", ["positive_count", "interaction_count"]),
+        }
+    if model_name == "shrunk_mean":
+        lo, hi = t.popularity_prior_range
+        return {"prior_strength": trial.suggest_float("prior_strength", lo, hi)}
+    if model_name == "user_item_bias":
+        return {
+            "reg_item": trial.suggest_float("reg_item", 1.0, 200.0),
+            "reg_user": trial.suggest_float("reg_user", 1.0, 100.0),
+            "n_iters": 10,
+        }
     if model_name == "item_knn":
         k_lo, k_hi = t.item_knn_k_range
         s_lo, s_hi = t.item_knn_shrinkage_range
