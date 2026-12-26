@@ -37,6 +37,10 @@ Rank movies well (**`NDCG@10`**, full-catalogue unseen ranking, `relevant = rati
 6. Never invent results. Report only numbers produced by real runs.
 7. Raw data and secrets never go into Git.
 
+## Checkpointing & Resume Policy
+- All long-running scripts, pipelines, sweeps, and trainers **save intermediate state atomically** under gitignored `artifacts/checkpoints/<run_name>/` (using `src/recsys/checkpoint.py` → `CheckpointManager`) so any interrupted run resumes from the last completed stage/batch/trial instead of restarting.
+- For **epoch-based training** (SGD, BPR-MF, neural/contrastive fine-tuning, boosting rounds, etc.), **always keep the 5 latest epoch checkpoints** (`keep_last=5`, plus `best.*` separately) and resume automatically from the newest valid checkpoint if present.
+
 ## Verified Progress
 - [x] Repository layout, YAML configs, logger, seed, Makefile, pinned `requirements.txt`, GitHub repo
 - [x] Chunked UTC Parquet adapter (`ml-20m`, `ml-1m`, `ml-100k`) + `reports/data_validation.md` (`30/30` checks passed)
