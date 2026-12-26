@@ -57,6 +57,7 @@ Rank movies well (**`NDCG@10`**, full-catalogue unseen ranking, `relevant = rati
 - [x] Stage 1 → Stage 2 candidate generation (`9` headline-safe scorers top-`150` + top-`50` popular share, full scores/ranks/missing flags, zero positive injection, `val` union recall **`0.77673`**, `test` **`0.70471`**, `~812` mean pool; `reports/candidates_recall200.md`)
 - [x] Stage 2 meta-feature tables (`BASE`, `USER`, `ITEM`, `CROSS`, binary + graded half-star labels, negative sampling, non-test `ScoreNormalizer`, `20k` meta-train + `5k`/`10k` full eval Parquets; leakage test proven; `reports/meta_features_summary.md`)
 - [x] Stage 2 fusion baselines (`E6a` RMSE `0.11200`, `E6b` Yang style `0.12551`, **`E7a` linear `NDCG@10` `0.13699` (+5.0% over EASE)**, `E7b` RRF `0.12325`, `E8` LogReg `0.13073`, `RQ3` `n/(n+κ)` `0.12578`; shared candidates & full-catalogue evaluator; `reports/fusion_e6_e8_results.md`)
-- [x] **RQ2 / RQ3** `E9` LightGBM LambdaRank (`5` seeds, user-level inner val, **test `NDCG@10 = 0.16058`** ensemble / `0.15724 ± 0.00065` mean; **`+17.2%`** vs `E7a`, `p=2.86e-76`; `Coverage@10 = 0.08179`; `reports/e9_lgbm_results.md`)
+- [x] **RQ2 / RQ3** `E9` LightGBM LambdaRank (`5` seeds, **test `NDCG@10 = 0.16058`** ens / `0.15724 ± 0.00065` mean; `+17.2%` vs `E7a`, `p=2.86e-76`; `reports/e9_lgbm_results.md`)
+- [x] **RQ2 / RQ3** `E10` PyTorch MLP ranker (`5` seeds, listwise vs BPR, latest-5 `.pt` epoch ckpts, **test `NDCG@10 = 0.14924`** ens / `0.14780 ± 0.00111` mean; `+8.9%` vs `E7a`, trails `E9` `-0.01134`; `reports/e10_mlp_results.md`)
 - [ ] **RQ4 / RQ5 / Robustness** (SHAP, `E6` random split, `E14` MMR/diversity re-ranking, `E15` global-time & cold-user stress test)
 - [ ] FastAPI backend + React/Vite/Tailwind demo app + Docker
