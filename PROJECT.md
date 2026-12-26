@@ -54,6 +54,7 @@ Rank movies well (**`NDCG@10`**, full-catalogue unseen ranking, `relevant = rati
 - [x] **E2 / E3 + EASE** CF models (`ease` **`0.13046`**, `user_knn_pearson` `0.11088`, `implicit_als` `0.10944`, `item_knn_adj_cosine` `0.10307` after CSR `sort_indices()` fix)
 - [x] **RQ1** frozen content benchmark (`E4a` genre, `E4b` TF-IDF title vs. title+plot, `E4c` LLR Word2Vec, `E4d` MiniLM/BGE/MPNet sentence embeddings, `E5a/b/c` profiles; `reports/rq1_e4_e5_content.md`; full Wikipedia plot backfill & `E8` Genome still pending)
 - [x] Extra signals & ON/OFF ablations (`CoRatingGraphScorer` `L∈{10,20,30,40}`, `GenreJaccardScorer`, guarded `DemographicSimilarityScorer` ML-100K/1M only, pre-`global_t1` `TrainTagTFIDFScorer` **`+0.00132`** over EASE, isolated leaky `GenomeAblationScorer`, honest VADER skip; `reports/extra_signals_ablation.md`)
+- [x] Stage 1 → Stage 2 candidate generation (`9` headline-safe scorers top-`150` + top-`50` popular share, full scores/ranks/missing flags, zero positive injection, `val` union recall **`0.77673`**, `test` **`0.70471`**, `~812` mean pool; `reports/candidates_recall200.md`)
 - [ ] **RQ2 / RQ3** Stage 2 fusion (`E10`–`E13`: linear, adaptive, LightGBM LambdaRank + SHAP)
 - [ ] **RQ4 / RQ5 / Robustness** (`E6`, `E14`, `E15`)
 - [ ] FastAPI backend + React/Vite/Tailwind demo app + Docker
