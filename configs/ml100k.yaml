@@ -45,11 +45,20 @@ features:
   sentence_model_name: all-MiniLM-L6-v2
 
 tuning:
-  # Search ranges live here (Rule 5); best values are populated only by real runs (Rule 6).
-  n_trials: 30
+  # Equal trial budget across all methods (20 prototype, 50 final). Search ranges live here (Rule 5).
+  budget_mode: prototype
+  prototype_trials: 20
+  final_trials: 50
+  n_trials: 20
+  tune_sample_users: null
+  tune_sample_seed: 42
   seed: 42
   item_knn_k_range: [20, 200]
   item_knn_shrinkage_range: [0.0, 200.0]
+  popularity_prior_range: [1.0, 100.0]
+  tfidf_max_features_choices: [5000, 10000, 20000]
+  tfidf_min_df_range: [1, 8]
+  llr_top_k_range: [250, 2000]
   lgbm_num_leaves_range: [15, 63]
   lgbm_learning_rate_range: [0.01, 0.1]
 

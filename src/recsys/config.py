@@ -100,14 +100,31 @@ class FeatureConfig:
 
 @dataclass(frozen=True)
 class TuningConfig:
-    """Hyperparameter search ranges (Rule 5)."""
+    """Hyperparameter search ranges and equal-budget Optuna settings (Rule 5)."""
 
-    n_trials: int = 30
+    n_trials: int = 20
+    budget_mode: Literal["prototype", "final"] = "prototype"
+    prototype_trials: int = 20
+    final_trials: int = 50
+    tune_sample_users: int | None = None
+    tune_sample_seed: int = 42
     seed: int = 42
     item_knn_k_range: tuple[int, int] = (20, 200)
     item_knn_shrinkage_range: tuple[float, float] = (0.0, 200.0)
+    popularity_prior_range: tuple[float, float] = (1.0, 100.0)
+    tfidf_max_features_choices: tuple[int, ...] = (5000, 10000, 20000)
+    tfidf_min_df_range: tuple[int, int] = (1, 10)
+    llr_top_k_range: tuple[int, int] = (250, 3000)
     lgbm_num_leaves_range: tuple[int, int] = (15, 63)
     lgbm_learning_rate_range: tuple[float, float] = (0.01, 0.1)
+
+    @property
+    def active_trial_budget(self) -> int:
+        if self.budget_mode == "prototype":
+            return self.prototype_trials
+        if self.budget_mode == "final":
+            return self.final_trials
+        raise ValueError(f"Unsupported budget_mode: {self.budget_mode}")
 
 
 @dataclass(frozen=True)
@@ -221,12 +238,29 @@ def load_config(path: str | Path) -> PipelineConfig:
 
     tun_raw = raw.get("tuning") or {}
     tuning = TuningConfig(
-        n_trials=int(tun_raw.get("n_trials", 30)),
+        n_trials=int(tun_raw.get("n_trials", 20)),
+        budget_mode=tun_raw.get("budget_mode", "prototype"),
+        prototype_trials=int(tun_raw.get("prototype_trials", 20)),
+        final_trials=int(tun_raw.get("final_trials", 50)),
+        tune_sample_users=(
+            int(tun_raw["tune_sample_users"])
+            if tun_raw.get("tune_sample_users") is not None
+            else None
+        ),
+        tune_sample_seed=int(tun_raw.get("tune_sample_seed", 42)),
         seed=int(tun_raw.get("seed", 42)),
         item_knn_k_range=_as_pair_int(tun_raw.get("item_knn_k_range"), (20, 200)),
         item_knn_shrinkage_range=_as_pair_float(
             tun_raw.get("item_knn_shrinkage_range"), (0.0, 200.0)
         ),
+        popularity_prior_range=_as_pair_float(
+            tun_raw.get("popularity_prior_range"), (1.0, 100.0)
+        ),
+        tfidf_max_features_choices=tuple(
+            int(v) for v in tun_raw.get("tfidf_max_features_choices", [5000, 10000, 20000])
+        ),
+        tfidf_min_df_range=_as_pair_int(tun_raw.get("tfidf_min_df_range"), (1, 10)),
+        llr_top_k_range=_as_pair_int(tun_raw.get("llr_top_k_range"), (250, 3000)),
         lgbm_num_leaves_range=_as_pair_int(
             tun_raw.get("lgbm_num_leaves_range"), (15, 63)
         ),

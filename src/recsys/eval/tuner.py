@@ -1,0 +1,198 @@
+"""Equal-budget Optuna hyperparameter tuning selecting on validation NDCG@10 (Rules 2, 3, 5)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import optuna
+import pandas as pd
+
+from recsys.config import PipelineConfig
+from recsys.data.schema import SplitBundle
+from recsys.eval.protocol import FullCatalogEvaluator
+from recsys.features.content import (
+    GenomeFeatureBuilder,
+    GenreFeatureBuilder,
+    LogLikelihoodFeatureBuilder,
+    TfidfContentBuilder,
+)
+from recsys.models.base import BaseScorer
+from recsys.models.baselines import (
+    ContentCosineScorer,
+    ItemKNNBaseline,
+    PopularityScorer,
+    RandomScorer,
+)
+
+SUPPORTED_MODELS: tuple[str, ...] = (
+    "random",
+    "popularity",
+    "item_knn",
+    "content_genre",
+    "content_tfidf",
+    "content_llr",
+    "content_genome",
+)
+
+
+def build_model_from_params(
+    model_name: str,
+    params: dict[str, Any],
+    split: SplitBundle,
+    *,
+    seed: int = 42,
+) -> BaseScorer:
+    """Instantiate and fit a Stage 1 scorer strictly on ``split.train`` (Rule 1)."""
+    if model_name == "random":
+        return RandomScorer(seed=int(params.get("seed", seed))).fit(split)
+    if model_name == "popularity":
+        return PopularityScorer(
+            mode=str(params.get("mode", "positive_count")),
+            prior_strength=float(params.get("prior_strength", 20.0)),
+        ).fit(split)
+    if model_name == "item_knn":
+        return ItemKNNBaseline(
+            k_neighbors=int(params.get("k_neighbors", 100)),
+            shrinkage=float(params.get("shrinkage", 20.0)),
+        ).fit(split)
+    if model_name == "content_genre":
+        feats = GenreFeatureBuilder().fit_transform(split)
+        return ContentCosineScorer(feats, name="content_genre").fit(split)
+    if model_name == "content_tfidf":
+        feats = TfidfContentBuilder(
+            max_features=int(params.get("max_features", 10000)),
+            min_df=int(params.get("min_df", 2)),
+        ).fit_transform(split)
+        return ContentCosineScorer(feats, name="content_tfidf").fit(split)
+    if model_name == "content_llr":
+        feats = LogLikelihoodFeatureBuilder(
+            top_k_tokens=int(params.get("top_k_tokens", 1000)),
+            min_df=int(params.get("min_df", 2)),
+        ).fit_transform(split)
+        return ContentCosineScorer(feats, name="content_llr").fit(split)
+    if model_name == "content_genome":
+        feats = GenomeFeatureBuilder(
+            center=bool(params.get("center", True)),
+            zscore=bool(params.get("zscore", False)),
+        ).fit_transform(split)
+        return ContentCosineScorer(feats, name="content_genome").fit(split)
+    raise ValueError(f"Unsupported model '{model_name}'. Choose from {SUPPORTED_MODELS}.")
+
+
+def _suggest_params(trial: optuna.Trial, model_name: str, cfg: PipelineConfig) -> dict[str, Any]:
+    t = cfg.tuning
+    if model_name == "random":
+        return {"seed": t.seed}
+    if model_name == "popularity":
+        mode = trial.suggest_categorical("mode", ["positive_count", "interaction_count", "bayesian_mean"])
+        lo, hi = t.popularity_prior_range
+        prior = trial.suggest_float("prior_strength", lo, hi)
+        return {"mode": mode, "prior_strength": prior}
+    if model_name == "item_knn":
+        k_lo, k_hi = t.item_knn_k_range
+        s_lo, s_hi = t.item_knn_shrinkage_range
+        return {
+            "k_neighbors": trial.suggest_int("k_neighbors", k_lo, k_hi),
+            "shrinkage": trial.suggest_float("shrinkage", s_lo, s_hi),
+        }
+    if model_name == "content_genre":
+        return {}
+    if model_name == "content_tfidf":
+        m_lo, m_hi = t.tfidf_min_df_range
+        return {
+            "max_features": trial.suggest_categorical("max_features", list(t.tfidf_max_features_choices)),
+            "min_df": trial.suggest_int("min_df", m_lo, m_hi),
+        }
+    if model_name == "content_llr":
+        k_lo, k_hi = t.llr_top_k_range
+        m_lo, m_hi = t.tfidf_min_df_range
+        return {
+            "top_k_tokens": trial.suggest_int("top_k_tokens", k_lo, k_hi),
+            "min_df": trial.suggest_int("min_df", m_lo, m_hi),
+        }
+    if model_name == "content_genome":
+        return {
+            "center": trial.suggest_categorical("center", [True, False]),
+            "zscore": trial.suggest_categorical("zscore", [True, False]),
+        }
+    raise ValueError(f"Unsupported model '{model_name}' for Optuna tuning.")
+
+
+@dataclass(frozen=True)
+class TuningResult:
+    """Output of an equal-budget Optuna study optimizing validation NDCG@10."""
+
+    model_name: str
+    budget_mode: str
+    n_trials_requested: int
+    n_trials_completed: int
+    tune_sample_users: int | None
+    tune_sample_seed: int
+    best_params: dict[str, Any]
+    best_val_ndcg10: float
+    trials_df: pd.DataFrame
+
+
+def tune_model_optuna(
+    model_name: str,
+    cfg: PipelineConfig,
+    split: SplitBundle,
+    evaluator: FullCatalogEvaluator,
+    *,
+    budget_override: int | None = None,
+    tune_sample_users_override: int | None = None,
+    trials_csv_path: Path | None = None,
+) -> TuningResult:
+    """Tune a model with Optuna selecting STRICTLY on validation NDCG@10 (Rules 2 & 3).
+
+    Every method receives the SAME trial budget:
+      - prototype: cfg.tuning.prototype_trials (default 20)
+      - final:     cfg.tuning.final_trials     (default 50)
+    """
+    n_trials = cfg.tuning.active_trial_budget if budget_override is None else int(budget_override)
+    if n_trials <= 0:
+        raise ValueError(f"Trial budget must be positive, got {n_trials}")
+
+    sample_n = (
+        cfg.tuning.tune_sample_users
+        if tune_sample_users_override is None
+        else tune_sample_users_override
+    )
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    sampler = optuna.samplers.TPESampler(seed=cfg.tuning.seed)
+    study = optuna.create_study(direction="maximize", sampler=sampler)
+
+    def _objective(trial: optuna.Trial) -> float:
+        params = _suggest_params(trial, model_name, cfg)
+        scorer = build_model_from_params(model_name, params, split, seed=cfg.tuning.seed)
+        # Strictly evaluate on VALIDATION split (Rule 2), NEVER test, NEVER RMSE (Rule 3)!
+        rep = evaluator.evaluate(
+            scorer,
+            split,
+            part="val",
+            sample_n_users=sample_n,
+            sample_seed=cfg.tuning.tune_sample_seed,
+        )
+        score = float(rep.metrics.get("ndcg@10", 0.0))
+        trial.set_user_attr("eval_label", rep.evaluation_label)
+        return score
+
+    study.optimize(_objective, n_trials=n_trials, show_progress_bar=False)
+    trials_df = study.trials_dataframe()
+    if trials_csv_path is not None:
+        trials_csv_path.parent.mkdir(parents=True, exist_ok=True)
+        trials_df.to_csv(trials_csv_path, index=False, encoding="utf-8")
+
+    return TuningResult(
+        model_name=model_name,
+        budget_mode=cfg.tuning.budget_mode,
+        n_trials_requested=n_trials,
+        n_trials_completed=len(study.trials),
+        tune_sample_users=sample_n,
+        tune_sample_seed=cfg.tuning.tune_sample_seed,
+        best_params=dict(study.best_params),
+        best_val_ndcg10=float(study.best_value),
+        trials_df=trials_df,
+    )

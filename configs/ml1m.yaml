@@ -45,10 +45,19 @@ features:
   sentence_model_name: all-MiniLM-L6-v2
 
 tuning:
-  n_trials: 30
+  budget_mode: prototype
+  prototype_trials: 20
+  final_trials: 50
+  n_trials: 20
+  tune_sample_users: null
+  tune_sample_seed: 42
   seed: 42
   item_knn_k_range: [30, 300]
   item_knn_shrinkage_range: [0.0, 300.0]
+  popularity_prior_range: [1.0, 150.0]
+  tfidf_max_features_choices: [5000, 10000, 20000]
+  tfidf_min_df_range: [1, 10]
+  llr_top_k_range: [500, 3000]
   lgbm_num_leaves_range: [15, 127]
   lgbm_learning_rate_range: [0.01, 0.1]
 
