@@ -30,5 +30,5 @@ lightgbm==4.7.0
 shap==0.54.1
 
 # Demo backend API
-fastapi==0.104.1
-uvicorn==0.24.0
+fastapi==0.168.5
+uvicorn==0.58.0

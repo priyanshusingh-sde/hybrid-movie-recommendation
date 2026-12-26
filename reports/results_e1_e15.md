@@ -1,5 +1,6 @@
 # Experiment Results Table (E1–E15)
 
+> **Note:** For the complete unified leaderboard combining `E1`–`E5` **and** Stage 2 (`E6a`, `E6b`, `E7a`, `E7b`, `E8`, `RQ3_adaptive_n_kappa`, `E9` LightGBM, `E10` PyTorch MLP) plus the ID mapping reconciliation table, see **[MASTER_RESULTS.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/MASTER_RESULTS.md)**.
 > Auto-generated from `reports/experiment_runs.csv`. Shows **best valid run by `NDCG@10`** per experiment ID. **Unrun cells are intentionally left blank (Rule 6).**
 > `E6` is a random-split diagnostic only — never used for model or weight selection (Rule 3).
 

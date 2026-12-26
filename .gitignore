@@ -7,6 +7,7 @@ data/processed/*
 !data/processed/.gitkeep
 *.csv
 !reports/*.csv
+!reports/experiments/**/*.csv
 *.csv.zip
 *.zip
 *.dat
