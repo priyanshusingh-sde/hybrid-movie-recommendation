@@ -13,9 +13,24 @@ export function AuthPage() {
   const [password, setPassword] = useState("");
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { setSession } = useAuth();
   const navigate = useNavigate();
+
+  const handleGuestDemo = async () => {
+    setError(null);
+    setGuestLoading(true);
+    try {
+      const res = await api.guestDemo();
+      setSession(res.access_token, res.user);
+      navigate("/");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Guest demo unavailable. Please retry.");
+    } finally {
+      setGuestLoading(false);
+    }
+  };
 
   const toggleGenre = (g: string) => {
     setSelectedGenres((prev) =>
@@ -50,7 +65,7 @@ export function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 py-10">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 shadow-lg shadow-indigo-500/25">
@@ -131,7 +146,7 @@ export function AuthPage() {
 
             <div>
               <label htmlFor="auth-password" className="block text-xs font-medium text-slate-300">
-                Password {mode === "signup" && <span className="text-slate-500">(min 8 chars)</span>}
+                Password {mode === "signup" && <span className="text-slate-400">(min 8 chars)</span>}
               </label>
               <input
                 id="auth-password"
@@ -184,11 +199,23 @@ export function AuthPage() {
             </button>
           </form>
 
-          <p className="mt-4 text-center text-[11px] text-slate-500">
+          <div className="mt-4 border-t border-slate-800 pt-4">
+            <button
+              type="button"
+              disabled={guestLoading}
+              onClick={handleGuestDemo}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25 disabled:opacity-60"
+            >
+              {guestLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+              Try Guest Demo Account (10 sample ratings)
+            </button>
+          </div>
+
+          <p className="mt-4 text-center text-[11px] text-slate-400">
             Your app account is completely separate from MovieLens user IDs. You can delete your account and all data anytime.
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

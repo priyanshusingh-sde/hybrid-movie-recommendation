@@ -182,7 +182,7 @@ export function MovieDetailPage() {
               )}
             </div>
           ) : (
-            <p className="text-xs italic text-slate-500">
+            <p className="text-xs italic text-slate-400">
               No Wikipedia plot summary collected for this movie yet (fallback metadata only; TMDb text is never used).
             </p>
           )}

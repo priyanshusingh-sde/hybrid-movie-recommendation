@@ -13,7 +13,7 @@ from app.backend import models  # noqa: F401  (register all 6 ORM tables on Base
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 env_db_url = os.environ.get("DATABASE_URL")
 if env_db_url:

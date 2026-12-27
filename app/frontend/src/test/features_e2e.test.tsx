@@ -117,22 +117,26 @@ describe("9 feature-flagged UI capabilities", () => {
     expect(screen.getByText(/all-minilm-l6-v2_cosine/i)).toBeInTheDocument();
 
     // 3. Group recommendations (Average vs Least-Misery)
-    await user.click(screen.getByRole("link", { name: /^group$/i }));
+    await user.click(screen.getByRole("button", { name: /^more$/i }));
+    await user.click(screen.getByRole("menuitem", { name: /^group$/i }));
     await user.click(await screen.findByRole("button", { name: /compare average vs\. least-misery/i }));
     expect((await screen.findAllByText("Group Hit")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Fair Pick").length).toBeGreaterThan(0);
 
     // 4. Taste profile & drift detector
-    await user.click(screen.getByRole("link", { name: /^profile$/i }));
+    await user.click(screen.getByRole("button", { name: /^more$/i }));
+    await user.click(screen.getByRole("menuitem", { name: /^profile$/i }));
     expect(await screen.findByText(/taste drift detected/i)).toBeInTheDocument();
 
     // 5. Trends dashboard (evaluated)
-    await user.click(screen.getByRole("link", { name: /^trends$/i }));
+    await user.click(screen.getByRole("button", { name: /^more$/i }));
+    await user.click(screen.getByRole("menuitem", { name: /^trends$/i }));
     expect(await screen.findByText(/dataset trends dashboard/i)).toBeInTheDocument();
     expect(screen.getByText(/film-noir/i)).toBeInTheDocument();
 
     // 6. Admin model comparison (evaluated)
-    await user.click(screen.getByRole("link", { name: /^models$/i }));
+    await user.click(screen.getByRole("button", { name: /^more$/i }));
+    await user.click(screen.getByRole("menuitem", { name: /^models$/i }));
     expect(await screen.findByText(/E9_lgbm_lambdarank_5seed/)).toBeInTheDocument();
 
     spy.mockRestore();

@@ -108,6 +108,13 @@ async function request<T>(
   return body as T;
 }
 
+const recCache = new Map<string, { ts: number; data: RecommendationsResponse }>();
+const REC_CACHE_TTL_MS = 60_000;
+
+export function clearRecommendationsCache(): void {
+  recCache.clear();
+}
+
 export const api = {
   register(payload: {
     email: string;
@@ -115,6 +122,7 @@ export const api = {
     password: string;
     preferred_genres?: string[];
   }): Promise<TokenResponse> {
+    clearRecommendationsCache();
     return request<TokenResponse>(
       "/api/v1/auth/register",
       { method: "POST", body: JSON.stringify(payload) },
@@ -123,11 +131,17 @@ export const api = {
   },
 
   login(payload: { email: string; password: string }): Promise<TokenResponse> {
+    clearRecommendationsCache();
     return request<TokenResponse>(
       "/api/v1/auth/login",
       { method: "POST", body: JSON.stringify(payload) },
       { auth: false }
     );
+  },
+
+  guestDemo(): Promise<TokenResponse> {
+    clearRecommendationsCache();
+    return request<TokenResponse>("/api/v1/auth/guest-demo", { method: "POST" }, { auth: false });
   },
 
   me(): Promise<UserSummary> {
@@ -164,6 +178,14 @@ export const api = {
     return request<PaginatedResponse<MovieCard>>(`/api/v1/movies/search?${qs.toString()}`);
   },
 
+  suggestMovies(q: string, limit = 6): Promise<MovieCard[]> {
+    return request<MovieCard[]>(
+      `/api/v1/movies/suggest?q=${encodeURIComponent(q)}&limit=${limit}`,
+      {},
+      { auth: false }
+    );
+  },
+
   movieDetail(movieId: number): Promise<MovieDetail> {
     return request<MovieDetail>(`/api/v1/movies/${movieId}`);
   },
@@ -177,6 +199,7 @@ export const api = {
   },
 
   rateMovie(movieId: number, rating: number): Promise<RatingResponse> {
+    clearRecommendationsCache();
     return request<RatingResponse>("/api/v1/ratings", {
       method: "POST",
       body: JSON.stringify({ movie_id: movieId, rating }),
@@ -184,6 +207,7 @@ export const api = {
   },
 
   updateRating(movieId: number, rating: number): Promise<RatingResponse> {
+    clearRecommendationsCache();
     return request<RatingResponse>(`/api/v1/ratings/${movieId}`, {
       method: "PATCH",
       body: JSON.stringify({ rating }),
@@ -191,10 +215,11 @@ export const api = {
   },
 
   deleteRating(movieId: number): Promise<void> {
+    clearRecommendationsCache();
     return request<void>(`/api/v1/ratings/${movieId}`, { method: "DELETE" });
   },
 
-  recommendations(params: {
+  async recommendations(params: {
     n?: number;
     genres?: string;
     mood?: string;
@@ -203,6 +228,7 @@ export const api = {
     has_overview_only?: boolean;
     diversity_lambda?: number;
     calibration_beta?: number;
+    bypassCache?: boolean;
   } = {}): Promise<RecommendationsResponse> {
     const qs = new URLSearchParams();
     qs.set("n", String(params.n ?? 12));
@@ -213,7 +239,16 @@ export const api = {
     if (params.has_overview_only) qs.set("has_overview_only", "true");
     if (params.diversity_lambda !== undefined) qs.set("diversity_lambda", String(params.diversity_lambda));
     if (params.calibration_beta !== undefined) qs.set("calibration_beta", String(params.calibration_beta));
-    return request<RecommendationsResponse>(`/api/v1/recommendations?${qs.toString()}`);
+    const cacheKey = `${getStoredToken() ?? "anon"}|${qs.toString()}`;
+    if (!params.bypassCache) {
+      const hit = recCache.get(cacheKey);
+      if (hit && Date.now() - hit.ts < REC_CACHE_TTL_MS) {
+        return hit.data;
+      }
+    }
+    const data = await request<RecommendationsResponse>(`/api/v1/recommendations?${qs.toString()}`);
+    recCache.set(cacheKey, { ts: Date.now(), data });
+    return data;
   },
 
   listWatchlist(page = 1, pageSize = 20): Promise<PaginatedResponse<WatchlistItemResponse>> {
@@ -238,6 +273,7 @@ export const api = {
   },
 
   sendFeedback(movieId: number, action: FeedbackAction, note?: string): Promise<FeedbackResponse> {
+    clearRecommendationsCache();
     return request<FeedbackResponse>("/api/v1/feedback", {
       method: "POST",
       body: JSON.stringify({ movie_id: movieId, action, note }),
@@ -245,6 +281,7 @@ export const api = {
   },
 
   deleteFeedback(movieId: number, action?: string): Promise<void> {
+    clearRecommendationsCache();
     const qs = action ? `?action=${encodeURIComponent(action)}` : "";
     return request<void>(`/api/v1/feedback/${movieId}${qs}`, { method: "DELETE" });
   },

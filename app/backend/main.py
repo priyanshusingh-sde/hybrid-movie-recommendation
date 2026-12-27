@@ -272,6 +272,34 @@ def create_app(
         token, ttl = create_access_token(user.id, request.app.state.settings)
         return TokenResponse(access_token=token, expires_in_seconds=ttl, user=_build_user_summary(db, user))
 
+    @app.post("/api/v1/auth/guest-demo", response_model=TokenResponse, tags=["Auth"])
+    def guest_demo_login(request: Request, db: Session = Depends(get_db)) -> TokenResponse:
+        """Create or refresh a dedicated guest demo account with 10 curated sample ratings for the viva."""
+        import secrets as _sec
+
+        demo_email = "guest.demo@cinehybrid.local"
+        user = db.scalar(select(User).where(User.email == demo_email))
+        if user is None:
+            user = User(
+                email=demo_email,
+                username="guest_demo",
+                password_hash=hash_password(_sec.token_urlsafe(24)),
+                preferred_genres="Sci-Fi|Adventure|Drama",
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+        # Ensure sample ratings exist across popular Sci-Fi/Adventure/Drama titles
+        existing_cnt = int(db.scalar(select(func.count(Rating.id)).where(Rating.user_id == user.id)) or 0)
+        if existing_cnt == 0:
+            starters = db.scalars(select(Movie).order_by(Movie.train_pop.desc()).limit(10)).all()
+            sample_scores = [5.0, 4.5, 5.0, 4.0, 4.5, 3.5, 4.5, 2.5, 4.0, 5.0]
+            for mv, sc in zip(starters, sample_scores):
+                db.add(Rating(user_id=user.id, movie_id=mv.movie_id, rating=sc))
+            db.commit()
+        token, ttl = create_access_token(user.id, request.app.state.settings)
+        return TokenResponse(access_token=token, expires_in_seconds=ttl, user=_build_user_summary(db, user))
+
     @app.get("/api/v1/auth/me", response_model=UserSummary, tags=["Auth"])
     def get_me(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> UserSummary:
         """Return the authenticated user's profile and interaction counts."""
@@ -340,6 +368,22 @@ def create_app(
         offset = (page - 1) * page_size
         rows = db.scalars(stmt.order_by(*order_map[sort]).offset(offset).limit(page_size)).all()
         return make_page([movie_to_card(m) for m in rows], total, page, page_size)
+
+    @app.get("/api/v1/movies/suggest", response_model=list[MovieCard], tags=["Movies"])
+    def suggest_movies(
+        q: str = Query(..., min_length=1, max_length=80),
+        limit: int = Query(default=6, ge=1, le=12),
+        db: Session = Depends(get_db),
+    ) -> list[MovieCard]:
+        """Fast instant-search title suggestions ordered by popularity."""
+        like = f"%{q.strip().lower()}%"
+        rows = db.scalars(
+            select(Movie)
+            .where(func.lower(Movie.title).like(like))
+            .order_by(Movie.train_pop.desc(), Movie.shrunk_mean.desc())
+            .limit(limit)
+        ).all()
+        return [movie_to_card(m) for m in rows]
 
     @app.get("/api/v1/onboarding", response_model=list[MovieCard], tags=["Movies"])
     def onboarding_movies(

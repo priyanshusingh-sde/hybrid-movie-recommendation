@@ -238,7 +238,7 @@ describe("End-to-end user journey", () => {
     expect(screen.getAllByText("Quantum Drift").length).toBeGreaterThan(0);
 
     // 6. Privacy & About screen displays MovieLens citation and Wikipedia CC BY-SA 4.0
-    await user.click(screen.getByRole("link", { name: /privacy & about/i }));
+    await user.click(screen.getByRole("link", { name: /^about$/i }));
     expect(await screen.findByText(/harper and joseph a\. konstan/i)).toBeInTheDocument();
     expect(screen.getAllByText(/cc by-sa 4\.0/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/no tmdb posters or text/i)).toBeInTheDocument();

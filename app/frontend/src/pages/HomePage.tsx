@@ -11,12 +11,14 @@ import {
   Sparkles,
   ThumbsDown,
   ThumbsUp,
+  Undo2,
 } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import {
   ALL_GENRES,
   type FeedbackAction,
   type MoodPresetOut,
+  type MovieCard,
   type RecommendationOut,
   type RecommendationsResponse,
   type SurpriseMeResponse,
@@ -27,6 +29,11 @@ import { StatusBadge } from "../components/StatusBadge";
 import { TitleCard } from "../components/TitleCard";
 import { WhyThisMovieModal } from "../components/WhyThisMovieModal";
 import { useAuth } from "../context/AuthContext";
+
+interface ToastState {
+  msg: string;
+  undo?: () => Promise<void>;
+}
 
 function RecommendationRow({
   title,
@@ -194,15 +201,16 @@ export function HomePage() {
 
   const [primaryRecs, setPrimaryRecs] = useState<RecommendationsResponse | null>(null);
   const [diverseRecs, setDiverseRecs] = useState<RecommendationOut[]>([]);
+  const [trendingGenre, setTrendingGenre] = useState<MovieCard[]>([]);
   const [watchlistSet, setWatchlistSet] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
   const [whyItem, setWhyItem] = useState<RecommendationOut | null>(null);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2800);
+  const showToast = (msg: string, undo?: () => Promise<void>) => {
+    setToast({ msg, undo });
+    window.setTimeout(() => setToast((t) => (t?.msg === msg ? null : t)), 6000);
   };
 
   useEffect(() => {
@@ -210,7 +218,7 @@ export function HomePage() {
     void api.moods().then(setMoods).catch(() => setMoods([]));
   }, [moodEnabled]);
 
-  const fetchAll = useCallback(async () => {
+  const fetchAll = useCallback(async (bypassCache = false) => {
     setLoading(true);
     setError(null);
     try {
@@ -220,14 +228,16 @@ export function HomePage() {
       const yMax = maxYear ? Number(maxYear) : undefined;
       const lam = sliderEnabled && mmrLambda < 1.0 ? mmrLambda : undefined;
 
-      const [main, div, wl] = await Promise.all([
-        api.recommendations({ n: 8, genres: genresParam, mood: moodParam, min_year: yMin, max_year: yMax, diversity_lambda: lam }),
-        api.recommendations({ n: 4, genres: genresParam, mood: moodParam, min_year: yMin, max_year: yMax, diversity_lambda: 0.75 }),
+      const [main, div, wl, trend] = await Promise.all([
+        api.recommendations({ n: 16, genres: genresParam, mood: moodParam, min_year: yMin, max_year: yMax, diversity_lambda: lam, bypassCache }),
+        api.recommendations({ n: 4, genres: genresParam, mood: moodParam, min_year: yMin, max_year: yMax, diversity_lambda: 0.75, bypassCache }),
         api.listWatchlist(1, 100),
+        api.searchMovies({ genre: genresParam ?? "Sci-Fi", sort: "popularity", page: 1, page_size: 4 }).catch(() => ({ items: [] as MovieCard[] })),
       ]);
       setPrimaryRecs(main);
       setDiverseRecs(div.items);
       setWatchlistSet(new Set(wl.items.map((w) => w.movie_id)));
+      setTrendingGenre(trend.items ?? []);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load recommendations.");
     } finally {
@@ -236,13 +246,17 @@ export function HomePage() {
   }, [genreFilter, moodFilter, moodEnabled, minYear, maxYear, sliderEnabled, mmrLambda]);
 
   useEffect(() => {
-    void fetchAll();
+    void fetchAll(false);
   }, [fetchAll, ratingsVersion]);
 
   const handleRate = async (movieId: number, rating: number) => {
     try {
       await api.rateMovie(movieId, rating);
-      showToast(`Rated ${rating.toFixed(1)}★ — refreshing recommendations…`);
+      showToast(`Rated ${rating.toFixed(1)}★ — refreshing recommendations.`, async () => {
+        await api.deleteRating(movieId);
+        await refreshUser();
+        bumpRatingsVersion();
+      });
       await refreshUser();
       bumpRatingsVersion();
     } catch (err) {
@@ -254,16 +268,16 @@ export function HomePage() {
     try {
       await api.sendFeedback(movieId, action);
       if (action === "hide" || action === "not_interested" || action === "seen_it") {
-        showToast(
-          action === "seen_it"
-            ? "Marked as seen — removed from next list."
-            : action === "not_interested"
-            ? "Not interested saved — removed from next list."
-            : "Hidden from future recommendations."
-        );
+        const label = action === "seen_it" ? "Marked as seen" : action === "not_interested" ? "Not interested saved" : "Hidden";
+        showToast(`${label} — removed from next list.`, async () => {
+          await api.deleteFeedback(movieId, action);
+          bumpRatingsVersion();
+        });
         bumpRatingsVersion();
       } else {
-        showToast(action === "thumbs_up" ? "Feedback saved: thumbs up." : "Feedback saved: thumbs down.");
+        showToast(action === "thumbs_up" ? "Feedback saved: thumbs up." : "Feedback saved: thumbs down.", async () => {
+          await api.deleteFeedback(movieId, action);
+        });
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not send feedback.");
@@ -279,11 +293,21 @@ export function HomePage() {
           next.delete(movieId);
           return next;
         });
-        showToast("Removed from watchlist.");
+        showToast("Removed from watchlist.", async () => {
+          await api.addToWatchlist(movieId);
+          setWatchlistSet((prev) => new Set(prev).add(movieId));
+        });
       } else {
         await api.addToWatchlist(movieId);
         setWatchlistSet((prev) => new Set(prev).add(movieId));
-        showToast("Added to watchlist.");
+        showToast("Added to watchlist.", async () => {
+          await api.removeFromWatchlist(movieId);
+          setWatchlistSet((prev) => {
+            const next = new Set(prev);
+            next.delete(movieId);
+            return next;
+          });
+        });
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not update watchlist.");
@@ -302,46 +326,104 @@ export function HomePage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-indigo-950/35 to-slate-950 p-6 sm:flex-row sm:items-end">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {primaryRecs?.fallback_used ? "Popular Starter Picks" : "Personalized For You"}
-          </span>
-          <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Your movie recommendations</h1>
-          {primaryRecs && (
-            <p className="mt-1 text-xs text-slate-400">
-              {primaryRecs.fallback_used
-                ? "No ratings yet — showing popular movies by genre. Rate 10 movies to unlock full LambdaRank personalization."
-                : `Ranked live in ${primaryRecs.latency_ms.toFixed(0)} ms · Excluded ${primaryRecs.excluded_rated_count} rated & ${primaryRecs.excluded_hidden_count} hidden · Bundle v${primaryRecs.bundle_version}`}
-            </p>
-          )}
-        </div>
+  // Derive cinema rows cleanly from REAL model signals
+  const hero = primaryRecs?.items[0] ?? null;
+  const forYou = primaryRecs?.items.slice(0, 8) ?? [];
+  const likedAnchorReason = primaryRecs?.items.find((it) => it.reasons.some((r) => r.kind === "closest_liked_movie"))?.reasons.find((r) => r.kind === "closest_liked_movie");
+  const likedTitle = typeof likedAnchorReason?.detail?.liked_title === "string" ? likedAnchorReason.detail.liked_title : null;
+  const becauseYouLiked = likedTitle
+    ? (primaryRecs?.items.filter((it) =>
+        it.reasons.some((r) => r.kind === "closest_liked_movie" && r.detail?.liked_title === likedTitle)
+      ) ?? []).slice(0, 4)
+    : [];
+  const hiddenGems = (primaryRecs?.items ?? [])
+    .slice()
+    .sort((a, b) => a.train_pop - b.train_pop)
+    .slice(0, 4);
 
-        <div className="flex flex-wrap items-center gap-2">
-          {surpriseEnabled && (
-            <button
-              type="button"
-              onClick={handleSurprise}
-              disabled={surpriseLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40 transition hover:bg-amber-500/30 disabled:opacity-50"
-            >
-              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
-              {surpriseLoading ? "Picking…" : "Surprise me"}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => void fetchAll()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Refresh
-          </button>
+  return (
+    <div className="space-y-8">
+      {/* Cinema-style Top Pick Hero */}
+      {hero && !loading ? (
+        <section
+          aria-label="Top pick"
+          className="hero-banner relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-indigo-950/70 via-slate-900 to-slate-950 p-6 shadow-2xl sm:p-8"
+        >
+          <div className="grid items-center gap-6 md:grid-cols-[190px_1fr]">
+            <Link to={`/movies/${hero.movie_id}`} className="mx-auto w-44 md:mx-0 md:w-full">
+              <TitleCard movieId={hero.movie_id} title={hero.title} year={hero.year} genres={hero.genres} badge="Top Pick" />
+            </Link>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-300 ring-1 ring-indigo-500/30">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {primaryRecs?.fallback_used ? "Popular Starter Top Pick" : "Your #1 Pick Tonight"}
+                </span>
+                {primaryRecs && !primaryRecs.fallback_used && (
+                  <span className="text-[11px] text-slate-400">
+                    Ranked in {primaryRecs.latency_ms.toFixed(0)} ms · Bundle v{primaryRecs.bundle_version}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+                {hero.title} {hero.year ? <span className="text-slate-400 font-semibold">({hero.year})</span> : null}
+              </h1>
+
+              <p className="text-xs text-slate-300">
+                {hero.genres.join(" · ")} · {Math.round(hero.train_pop).toLocaleString()} ratings · {hero.shrunk_mean.toFixed(2)}★ avg
+              </p>
+
+              {hero.reasons.length > 0 && (
+                <ul className="space-y-1 text-xs text-slate-200">
+                  {hero.reasons.slice(0, 3).map((r, i) => (
+                    <li key={i} className="inline-block mr-2 mb-1 rounded-lg bg-slate-950/70 px-2.5 py-1 ring-1 ring-slate-800">
+                      {r.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setWhyItem(hero)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                >
+                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                  Why this movie
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleWatchlist(hero.movie_id)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700"
+                >
+                  <Bookmark className="h-4 w-4" aria-hidden="true" />
+                  {watchlistSet.has(hero.movie_id) ? "Saved" : "Save"}
+                </button>
+                {surpriseEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleSurprise}
+                    disabled={surpriseLoading}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 px-4 py-2 text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40 hover:bg-amber-500/30 disabled:opacity-50"
+                  >
+                    <Shuffle className="h-4 w-4" aria-hidden="true" />
+                    {surpriseLoading ? "Picking…" : "Surprise me"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-end">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Your movie recommendations</h1>
+            <p className="mt-1 text-xs text-slate-400">Rate a few movies or pick a genre to start exploring.</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Filters & Discovery Slider */}
       <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
@@ -405,6 +487,15 @@ export function HomePage() {
               <StatusBadge status="evaluated" />
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => void fetchAll(true)}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Refresh
+          </button>
         </div>
 
         {moodEnabled && moods.length > 0 && (
@@ -438,6 +529,31 @@ export function HomePage() {
         )}
       </section>
 
+      {/* Toast with Undo */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-950/50 px-4 py-2.5 text-xs font-medium text-emerald-200"
+        >
+          <span>{toast.msg}</span>
+          {toast.undo && (
+            <button
+              type="button"
+              onClick={() => {
+                const fn = toast.undo!;
+                setToast(null);
+                void fn();
+              }}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 font-semibold text-emerald-100 hover:bg-emerald-500/30"
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Undo
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Surprise Me Spotlight */}
       {surprise && (
         <section
@@ -465,9 +581,7 @@ export function HomePage() {
             <Link to={`/movies/${surprise.item.movie_id}`} className="block text-xl font-bold text-white hover:text-amber-300">
               {surprise.item.title} {surprise.item.year ? `(${surprise.item.year})` : ""}
             </Link>
-            <p className="text-xs text-slate-300">
-              {surprise.item.reasons.map((r) => r.text).join(" · ")}
-            </p>
+            <p className="text-xs text-slate-300">{surprise.item.reasons.map((r) => r.text).join(" · ")}</p>
           </div>
           <button
             type="button"
@@ -479,13 +593,7 @@ export function HomePage() {
         </section>
       )}
 
-      {toast && (
-        <div role="status" aria-live="polite" className="rounded-xl border border-emerald-500/30 bg-emerald-950/50 px-4 py-2.5 text-xs font-medium text-emerald-200">
-          {toast}
-        </div>
-      )}
-
-      {error && <ErrorBanner message={error} onRetry={fetchAll} />}
+      {error && <ErrorBanner message={error} onRetry={() => void fetchAll(true)} />}
 
       {loading ? (
         <CardGridSkeleton count={8} />
@@ -502,9 +610,9 @@ export function HomePage() {
       ) : (
         <div className="space-y-10">
           <RecommendationRow
-            title={primaryRecs.fallback_used ? "Popular Picks" : "Top Picks For You"}
+            title={primaryRecs.fallback_used ? "Popular Picks" : "For you"}
             subtitle="Two-stage hybrid: CF + content + graph candidates ranked by LightGBM LambdaRank."
-            items={primaryRecs.items}
+            items={forYou}
             feedbackV2Enabled={feedbackV2Enabled}
             onWhy={setWhyItem}
             onRate={handleRate}
@@ -512,7 +620,36 @@ export function HomePage() {
             onWatchlist={handleWatchlist}
             watchlistSet={watchlistSet}
           />
-          {!primaryRecs.fallback_used && (
+
+          {becauseYouLiked.length > 0 && likedTitle && (
+            <RecommendationRow
+              title={`Because you liked ${likedTitle}`}
+              subtitle="Grouped from real closest-liked-movie cosine similarity signals."
+              items={becauseYouLiked}
+              feedbackV2Enabled={feedbackV2Enabled}
+              onWhy={setWhyItem}
+              onRate={handleRate}
+              onFeedback={handleFeedback}
+              onWatchlist={handleWatchlist}
+              watchlistSet={watchlistSet}
+            />
+          )}
+
+          {!primaryRecs.fallback_used && hiddenGems.length > 0 && (
+            <RecommendationRow
+              title="Hidden gems"
+              subtitle="Lower-popularity personalized picks from your candidate pool."
+              items={hiddenGems}
+              feedbackV2Enabled={feedbackV2Enabled}
+              onWhy={setWhyItem}
+              onRate={handleRate}
+              onFeedback={handleFeedback}
+              onWatchlist={handleWatchlist}
+              watchlistSet={watchlistSet}
+            />
+          )}
+
+          {!primaryRecs.fallback_used && diverseRecs.length > 0 && (
             <RecommendationRow
               title="More Diverse Picks (MMR λ=0.75)"
               subtitle="Re-ranked with Maximal Marginal Relevance to broaden genre variety."
@@ -524,6 +661,23 @@ export function HomePage() {
               onWatchlist={handleWatchlist}
               watchlistSet={watchlistSet}
             />
+          )}
+
+          {trendingGenre.length > 0 && (
+            <section aria-label="Trending in your genres" className="space-y-3">
+              <div>
+                <h2 className="text-xl font-bold text-white">Trending in {genreFilter || "Sci-Fi"}</h2>
+                <p className="text-xs text-slate-400">Most-rated titles in this genre from the MovieLens training catalog.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {trendingGenre.map((mv) => (
+                  <Link key={mv.movie_id} to={`/movies/${mv.movie_id}`} className="group block">
+                    <TitleCard movieId={mv.movie_id} title={mv.title} year={mv.year} genres={mv.genres} badge={`★ ${mv.shrunk_mean.toFixed(1)}`} compact />
+                    <p className="mt-2 truncate text-xs font-semibold text-white group-hover:text-indigo-300">{mv.title}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
         </div>
       )}

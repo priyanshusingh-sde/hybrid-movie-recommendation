@@ -89,7 +89,7 @@ export function AdminModelsPage() {
                   {data.pairwise_stats.map((r, i) => (
                     <tr key={i}>
                       <td className="py-2 pr-3 font-medium text-white">
-                        {r.model_a} <span className="text-slate-500">vs</span> {r.model_b}
+                        {r.model_a} <span className="text-slate-400">vs</span> {r.model_b}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums font-semibold text-indigo-300">
                         {r.mean_diff >= 0 ? "+" : ""}{r.mean_diff.toFixed(5)}

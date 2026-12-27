@@ -1,11 +1,13 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { AboutPrivacyPage } from "./pages/AboutPrivacyPage";
 import { AdminModelsPage } from "./pages/AdminModelsPage";
 import { AuthPage } from "./pages/AuthPage";
 import { GroupPage } from "./pages/GroupPage";
 import { HomePage } from "./pages/HomePage";
+import { HowItWorksPage } from "./pages/HowItWorksPage";
 import { MovieDetailPage } from "./pages/MovieDetailPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { RatingsPage } from "./pages/RatingsPage";
@@ -32,6 +34,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/about" element={<Layout><AboutPrivacyPage /></Layout>} />
+      <Route path="/how-it-works" element={<Layout><HowItWorksPage /></Layout>} />
       <Route path="/trends" element={<Layout><TrendsPage /></Layout>} />
       <Route path="/admin" element={<Layout><AdminModelsPage /></Layout>} />
       <Route path="/group" element={<Layout><GroupPage /></Layout>} />
@@ -49,8 +52,10 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

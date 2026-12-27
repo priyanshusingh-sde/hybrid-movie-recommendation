@@ -4,21 +4,21 @@ Two-stage hybrid movie recommender and final-year research project optimizing fu
 
 See **[PROJECT.md](PROJECT.md)** for the full specification, research questions (`RQ1`–`RQ5`), rules, and progress checklist.
 
-## Verified ML-20M Results So Far (`test`, `sampled users (n=10,000, seed=42)`)
-Full table & all runs: **[reports/results_e1_e15.md](reports/results_e1_e15.md)**
+## Results
 
-| Exp | Model | **NDCG@10** | Recall@10 | Recall@20 | Coverage@10 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `E3` | **`ease`** (`l2_reg=500`, top 3k items) | **0.13046** | **0.10186** | **0.17267** | 0.06096 |
-| `E2` | **`user_knn_pearson`** (`k=80`, 3k ref pool) | **0.11088** | 0.08678 | 0.13689 | 0.01529 |
-| `E3` | **`implicit_als`** (`f=32, alpha=15, it=5`) | **0.10944** | 0.09035 | 0.15849 | 0.05261 |
-| `E2` | **`item_knn_adj_cosine`** (`k=10`) | **0.10307** | 0.07374 | 0.12045 | **0.08479** |
-| `E1` | `global_popularity` | 0.08025 | 0.05978 | 0.09892 | 0.00576 |
-| `E3` | `bpr_mf` (`f=64, 10ep`) | 0.07624 | 0.05899 | 0.09727 | 0.00557 |
-| `E1` | `recent_popularity` (`2555d`) | 0.07029 | 0.05202 | 0.08792 | 0.00499 |
-| `E1` | `shrunk_mean` (`m=1000`) | 0.05687 | 0.03774 | 0.06874 | 0.00304 |
-| `E1` | `user_item_bias` (`reg_item=250`) | 0.04790 | 0.03263 | 0.04333 | 0.00271 |
-| `E3` | `biased_mf_sgd` (`f=100, 20ep`) | 0.03660 | 0.02549 | 0.03493 | 0.00693 |
+MovieLens 20M, **9,801** sampled evaluation users (from `10,000` seeded users, `199` skipped with zero relevant test items), full-catalogue ranking over **27,278** movies, `relevant = rating >= 4.0`, per-user chronological `70/10/20` split (read directly from saved `reports/experiments/*/per_user.parquet` & `reports/MASTER_RESULTS.md`).
+
+| Model | NDCG@10 | Precision@10 | Recall@10 | HR@10 |
+| --- | ---: | ---: | ---: | ---: |
+| LambdaMART hybrid (`E9`, 5-seed ens) | 0.1606 | 0.1208 | 0.1312 | 58.8% |
+| MLP hybrid (`E10`, 5-seed, 12ep) | 0.1492 | 0.1134 | 0.1213 | 56.7% |
+| Linear blend (`E7a`) | 0.1370 | 0.1065* | 0.1091 | 52.8%* |
+| EASE (best single model, `E3`) | 0.1305 | 0.1020 | 0.1019 | 51.5% |
+| Global popularity (`E1`) | 0.0802 | 0.0619 | 0.0598 | 35.0% |
+
+> **Rounding verification note (`*`):** Full unrounded `per_user.parquet` means for `E7a` Linear blend are `Precision@10 = 0.1064483` (`0.10645` in `MASTER_RESULTS.md` → `0.1065`) and `HR@10 = 0.5274972` (`0.52750` in `MASTER_RESULTS.md` → `52.8%`). All other values match to every displayed digit.
+> **Note on metrics:** Ranking quality is measured with **NDCG@10** and **hit rate (HR@10)**. **Binary accuracy is not reported**, because almost all movies are negatives for any user across a 27,278-movie catalogue.
+> **Statistical significance status:** Completed (paired two-sided Wilcoxon signed-rank + 2,000-bootstrap 95% CIs + Holm-Bonferroni correction across 14 pairs in [capstone_analysis_results.md](reports/capstone_analysis_results.md): `E9` vs `E7a` `Δ = +0.02358`, `p_holm = 1.60e-73`; `13/14` significant at `p_holm < 0.05`). *(The preliminary table above matches the pre-final-refit `test_s10k` benchmark; see [FINAL_REPORT.md](reports/FINAL_REPORT.md) for cross-dataset `RQ4` and final-refit numbers.)*
 
 ## Key Reports
 - [Data Validation (30/30 passed)](reports/data_validation.md)

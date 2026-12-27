@@ -267,6 +267,42 @@ class TestBackendAPI(unittest.TestCase):
                     self.assertEqual(len(db.scalars(select(Feedback).where(Feedback.user_id == uid)).all()), 0)
                     self.assertEqual(len(db.scalars(select(RecommendationLog).where(RecommendationLog.user_id == uid)).all()), 0)
 
+    def test_guest_demo_and_suggest(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            bdir, _, _, _, _ = _build_fixture_bundle(tmp)
+            bundle = load_serving_bundle(bdir)
+            settings = _make_test_settings(tmp, bdir, auth_limit=30, default_limit=200)
+            app = create_app(settings=settings, bundle_override=bundle)
+
+            with TestClient(app) as client:
+                # Instant-search suggest endpoint
+                sg = client.get("/api/v1/movies/suggest", params={"q": "m", "limit": 5})
+                self.assertEqual(sg.status_code, 200)
+                self.assertIsInstance(sg.json(), list)
+                self.assertLessEqual(len(sg.json()), 5)
+                self.assertEqual(client.get("/api/v1/movies/suggest", params={"q": ""}).status_code, 422)
+
+                # Guest demo account creation & idempotency
+                g1 = client.post("/api/v1/auth/guest-demo")
+                self.assertEqual(g1.status_code, 200)
+                d1 = g1.json()
+                self.assertEqual(d1["user"]["username"], "guest_demo")
+                self.assertEqual(d1["user"]["ratings_count"], 10)
+                self.assertTrue(d1["access_token"])
+
+                # Calling again reuses the same guest_demo user and keeps 10 ratings
+                g2 = client.post("/api/v1/auth/guest-demo")
+                self.assertEqual(g2.status_code, 200)
+                self.assertEqual(g2.json()["user"]["id"], d1["user"]["id"])
+                self.assertEqual(g2.json()["user"]["ratings_count"], 10)
+
+                # Guest token works on /recommendations immediately
+                hdr = {"Authorization": f"Bearer {d1['access_token']}"}
+                rec = client.get("/api/v1/recommendations", params={"n": 5}, headers=hdr)
+                self.assertEqual(rec.status_code, 200)
+                self.assertFalse(rec.json()["fallback_used"])
+
     def test_auth_rate_limiting_returns_429(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)

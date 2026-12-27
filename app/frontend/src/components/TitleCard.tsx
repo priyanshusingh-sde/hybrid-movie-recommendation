@@ -65,7 +65,7 @@ export function TitleCard({ movieId, title, year, genres = [], badge, compact = 
     <div
       role="img"
       aria-label={altText}
-      className={`relative overflow-hidden rounded-xl border border-white/10 select-none ${
+      className={`title-card-poster relative overflow-hidden rounded-xl border border-white/10 select-none ${
         compact ? "aspect-[2/3]" : "aspect-[2/3]"
       }`}
       style={{ background: `linear-gradient(155deg, ${mid} 0%, ${deep} 68%, #05070e 100%)` }}

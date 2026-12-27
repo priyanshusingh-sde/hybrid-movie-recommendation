@@ -1,17 +1,98 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Search, Sparkles } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Search, Sparkles, Undo2 } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import { ALL_GENRES, type MovieCard, type PaginatedResponse, type SemanticSearchResponse } from "../api/types";
+import { HalfStarRating } from "../components/HalfStarRating";
 import { CardGridSkeleton, EmptyState, ErrorBanner } from "../components/StateViews";
 import { StatusBadge } from "../components/StatusBadge";
 import { TitleCard } from "../components/TitleCard";
 import { useAuth } from "../context/AuthContext";
 
+interface ToastState {
+  msg: string;
+  undo?: () => Promise<void>;
+}
+
 export function SearchPage() {
-  const { isFeatureEnabled } = useAuth();
+  const { user, isFeatureEnabled, refreshUser, bumpRatingsVersion } = useAuth();
   const nlEnabled = isFeatureEnabled("nl_search");
   const [mode, setMode] = useState<"title" | "semantic">("title");
+  const [watchlistSet, setWatchlistSet] = useState<Set<number>>(new Set());
+  const [userRatings, setUserRatings] = useState<Record<number, number>>({});
+  const [toast, setToast] = useState<ToastState | null>(null);
+
+  const showToast = (msg: string, undo?: () => Promise<void>) => {
+    setToast({ msg, undo });
+    window.setTimeout(() => setToast((t) => (t?.msg === msg ? null : t)), 6000);
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    void api
+      .listWatchlist(1, 100)
+      .then((res) => setWatchlistSet(new Set(res.items.map((w) => w.movie_id))))
+      .catch(() => {});
+  }, [user]);
+
+  const handleWatchlist = async (movieId: number, title: string) => {
+    if (!user) return;
+    try {
+      if (watchlistSet.has(movieId)) {
+        await api.removeFromWatchlist(movieId);
+        setWatchlistSet((prev) => {
+          const next = new Set(prev);
+          next.delete(movieId);
+          return next;
+        });
+        showToast(`Removed "${title}" from watchlist.`, async () => {
+          await api.addToWatchlist(movieId);
+          setWatchlistSet((prev) => new Set(prev).add(movieId));
+        });
+      } else {
+        await api.addToWatchlist(movieId);
+        setWatchlistSet((prev) => new Set(prev).add(movieId));
+        showToast(`Saved "${title}" to watchlist.`, async () => {
+          await api.removeFromWatchlist(movieId);
+          setWatchlistSet((prev) => {
+            const next = new Set(prev);
+            next.delete(movieId);
+            return next;
+          });
+        });
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not update watchlist.");
+    }
+  };
+
+  const handleRate = async (movieId: number, title: string, rating: number) => {
+    if (!user) return;
+    const prev = userRatings[movieId] ?? null;
+    try {
+      await api.rateMovie(movieId, rating);
+      setUserRatings((cur) => ({ ...cur, [movieId]: rating }));
+      await refreshUser();
+      bumpRatingsVersion();
+      showToast(`Rated "${title}" ${rating.toFixed(1)}★.`, async () => {
+        if (prev !== null) {
+          await api.rateMovie(movieId, prev);
+          setUserRatings((cur) => ({ ...cur, [movieId]: prev }));
+        } else {
+          await api.deleteRating(movieId);
+          setUserRatings((cur) => {
+            const next = { ...cur };
+            delete next[movieId];
+            return next;
+          });
+        }
+        await refreshUser();
+        bumpRatingsVersion();
+      });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not save rating.");
+    }
+  };
 
   // Title search state
   const [query, setQuery] = useState("");
@@ -21,6 +102,8 @@ export function SearchPage() {
   const [sort, setSort] = useState("popularity");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PaginatedResponse<MovieCard> | null>(null);
+  const [suggestions, setSuggestions] = useState<MovieCard[]>([]);
+  const [showSuggest, setShowSuggest] = useState(false);
 
   // Natural-language search state
   const [nlQuery, setNlQuery] = useState("");
@@ -55,6 +138,21 @@ export function SearchPage() {
     const id = window.setTimeout(() => void runSearch(), 220);
     return () => window.clearTimeout(id);
   }, [mode, runSearch]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (mode !== "title" || q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      void api
+        .suggestMovies(q, 6)
+        .then(setSuggestions)
+        .catch(() => setSuggestions([]));
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [query, mode]);
 
   const runSemantic = async (e: FormEvent) => {
     e.preventDefault();
@@ -109,6 +207,29 @@ export function SearchPage() {
         )}
       </div>
 
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-xl border border-indigo-500/40 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-2xl"
+        >
+          <span>{toast.msg}</span>
+          {toast.undo && (
+            <button
+              type="button"
+              onClick={() => {
+                const fn = toast.undo;
+                setToast(null);
+                if (fn) void fn();
+              }}
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/20 px-2 py-1 text-indigo-300 hover:bg-indigo-500/35"
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Undo
+            </button>
+          )}
+        </div>
+      )}
+
       {mode === "semantic" && nlEnabled ? (
         <div className="space-y-5">
           <form onSubmit={runSemantic} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
@@ -152,21 +273,47 @@ export function SearchPage() {
                 Encoder: <strong className="text-slate-200">{nlRes.encoder_used}</strong> · {nlRes.items.length} matches
               </p>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {nlRes.items.map(({ movie, score }) => (
-                  <Link key={movie.movie_id} to={`/movies/${movie.movie_id}`} className="group block">
-                    <TitleCard
-                      movieId={movie.movie_id}
-                      title={movie.title}
-                      year={movie.year}
-                      genres={movie.genres}
-                      badge={score.toFixed(2)}
-                      compact
-                    />
-                    <p className="mt-2 truncate text-xs font-semibold text-slate-100 group-hover:text-indigo-300">
-                      {movie.title}
-                    </p>
-                  </Link>
-                ))}
+                {nlRes.items.map(({ movie, score }) => {
+                  const saved = watchlistSet.has(movie.movie_id);
+                  return (
+                    <article key={movie.movie_id} className="group flex flex-col">
+                      <Link to={`/movies/${movie.movie_id}`} className="block focus-visible:rounded-xl">
+                        <TitleCard
+                          movieId={movie.movie_id}
+                          title={movie.title}
+                          year={movie.year}
+                          genres={movie.genres}
+                          badge={score.toFixed(2)}
+                          compact
+                        />
+                        <p className="mt-2 truncate text-xs font-semibold text-slate-100 group-hover:text-indigo-300">
+                          {movie.title}
+                        </p>
+                      </Link>
+                      {user && (
+                        <div className="mt-1.5 flex items-center justify-between gap-1">
+                          <HalfStarRating
+                            value={userRatings[movie.movie_id] ?? null}
+                            onChange={(r) => void handleRate(movie.movie_id, movie.title, r)}
+                            movieTitle={movie.title}
+                            size="sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleWatchlist(movie.movie_id, movie.title)}
+                            aria-label={saved ? `Remove ${movie.title} from watchlist` : `Save ${movie.title} to watchlist`}
+                            aria-pressed={saved}
+                            className={`rounded-lg p-1 transition ${
+                              saved ? "bg-amber-500/20 text-amber-300" : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                            }`}
+                          >
+                            <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-amber-300" : ""}`} />
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -180,11 +327,33 @@ export function SearchPage() {
               <input
                 id="movie-search-input"
                 type="search"
+                autoComplete="off"
                 value={query}
-                onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+                onFocus={() => setShowSuggest(true)}
+                onBlur={() => window.setTimeout(() => setShowSuggest(false), 180)}
+                onChange={(e) => { setQuery(e.target.value); setPage(1); setShowSuggest(true); }}
                 placeholder="Search by title…"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pr-3 pl-9 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
+              {showSuggest && suggestions.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label="Search suggestions"
+                  className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-xl"
+                >
+                  {suggestions.map((s) => (
+                    <li key={s.movie_id}>
+                      <Link
+                        to={`/movies/${s.movie_id}`}
+                        className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-100 hover:bg-indigo-600/25"
+                      >
+                        <span className="truncate font-medium">{s.title}</span>
+                        <span className="shrink-0 text-slate-400">{s.year ?? "—"}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div>
@@ -253,21 +422,47 @@ export function SearchPage() {
                 Showing {data.items.length} of {data.total.toLocaleString()} movies (page {data.page} / {data.total_pages})
               </p>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {data.items.map((mv) => (
-                  <Link key={mv.movie_id} to={`/movies/${mv.movie_id}`} className="group block focus-visible:rounded-xl">
-                    <div className="transition group-hover:-translate-y-0.5">
-                      <TitleCard
-                        movieId={mv.movie_id}
-                        title={mv.title}
-                        year={mv.year}
-                        genres={mv.genres}
-                        badge={`★ ${mv.shrunk_mean.toFixed(1)}`}
-                        compact
-                      />
-                    </div>
-                    <p className="mt-2 truncate text-xs font-semibold text-slate-100 group-hover:text-indigo-300">{mv.title}</p>
-                  </Link>
-                ))}
+                {data.items.map((mv) => {
+                  const saved = watchlistSet.has(mv.movie_id);
+                  return (
+                    <article key={mv.movie_id} className="group flex flex-col">
+                      <Link to={`/movies/${mv.movie_id}`} className="block focus-visible:rounded-xl">
+                        <div className="transition group-hover:-translate-y-0.5">
+                          <TitleCard
+                            movieId={mv.movie_id}
+                            title={mv.title}
+                            year={mv.year}
+                            genres={mv.genres}
+                            badge={`★ ${mv.shrunk_mean.toFixed(1)}`}
+                            compact
+                          />
+                        </div>
+                        <p className="mt-2 truncate text-xs font-semibold text-slate-100 group-hover:text-indigo-300">{mv.title}</p>
+                      </Link>
+                      {user && (
+                        <div className="mt-1.5 flex items-center justify-between gap-1">
+                          <HalfStarRating
+                            value={userRatings[mv.movie_id] ?? null}
+                            onChange={(r) => void handleRate(mv.movie_id, mv.title, r)}
+                            movieTitle={mv.title}
+                            size="sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleWatchlist(mv.movie_id, mv.title)}
+                            aria-label={saved ? `Remove ${mv.title} from watchlist` : `Save ${mv.title} to watchlist`}
+                            aria-pressed={saved}
+                            className={`rounded-lg p-1 transition ${
+                              saved ? "bg-amber-500/20 text-amber-300" : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                            }`}
+                          >
+                            <Bookmark className={`h-3.5 w-3.5 ${saved ? "fill-amber-300" : ""}`} />
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
 
               {data.total_pages > 1 && (
