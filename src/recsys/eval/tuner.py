@@ -26,8 +26,8 @@ from recsys.models.baselines import (
     RandomScorer,
 )
 from recsys.models.cf import (
-    BPRMFScorer,
     BiasedMFSGD,
+    BPRMFScorer,
     EASEScorer,
     ImplicitALSScorer,
     ItemKNNAdjustedCosine,

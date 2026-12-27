@@ -100,7 +100,7 @@ def run_pairwise_suite(
         raw_ps.append(float(res["p_raw"]))
 
     adj_ps = holm_bonferroni(raw_ps)
-    for row, p_adj in zip(rows, adj_ps):
+    for row, p_adj in zip(rows, adj_ps, strict=True):
         row["p_holm"] = p_adj
         row["significant_0_05"] = bool(p_adj < 0.05)
     return rows

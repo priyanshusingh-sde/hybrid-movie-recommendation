@@ -15,7 +15,7 @@ import subprocess
 import time
 import tracemalloc
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -134,8 +134,8 @@ def _load_bundle_fast(cfg: PipelineConfig, processed_dir: Path | None = None) ->
 
         u_map_df = pq.read_table(proc / "user_mapping.parquet").to_pandas()
         m_map_df = pq.read_table(proc / "movie_mapping.parquet").to_pandas()
-        user_id_to_idx = dict(zip(u_map_df["user_id"].astype(int), u_map_df["user_idx"].astype(int)))
-        item_id_to_idx = dict(zip(m_map_df["movie_id"].astype(int), m_map_df["movie_idx"].astype(int)))
+        user_id_to_idx = dict(zip(u_map_df["user_id"].astype(int), u_map_df["user_idx"].astype(int), strict=True))
+        item_id_to_idx = dict(zip(m_map_df["movie_id"].astype(int), m_map_df["movie_idx"].astype(int), strict=True))
 
         tags_df = None
         if cfg.dataset.has_tags and (proc / "tags.parquet").exists():
@@ -253,7 +253,7 @@ def run_experiment(
     t0 = time.perf_counter()
     tracemalloc.start()
 
-    ts_tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    ts_tag = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     rid = run_id or f"{experiment_id}_{model_name}_{cfg.dataset.name}_{part}_{ts_tag}"
     run_dir = experiments_dir / rid
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -323,7 +323,7 @@ def run_experiment(
 
     result_payload: dict[str, Any] = {
         "run_id": rid,
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "timestamp_utc": datetime.now(UTC).isoformat(),
         "experiment_id": experiment_id,
         "model_name": model_name,
         "model_params": chosen_params,
