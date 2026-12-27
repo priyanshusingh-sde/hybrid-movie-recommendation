@@ -1,0 +1,48 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Layout } from "./components/Layout";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AboutPrivacyPage } from "./pages/AboutPrivacyPage";
+import { AuthPage } from "./pages/AuthPage";
+import { HomePage } from "./pages/HomePage";
+import { MovieDetailPage } from "./pages/MovieDetailPage";
+import { OnboardingPage } from "./pages/OnboardingPage";
+import { RatingsPage } from "./pages/RatingsPage";
+import { SearchPage } from "./pages/SearchPage";
+import { WatchlistPage } from "./pages/WatchlistPage";
+
+function Protected({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">
+        Loading session…
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/auth" replace />;
+  return <Layout>{children}</Layout>;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/auth" element={<AuthPage />} />
+      <Route path="/about" element={<Layout><AboutPrivacyPage /></Layout>} />
+      <Route path="/" element={<Protected><HomePage /></Protected>} />
+      <Route path="/onboarding" element={<Protected><OnboardingPage /></Protected>} />
+      <Route path="/search" element={<Protected><SearchPage /></Protected>} />
+      <Route path="/movies/:movieId" element={<Protected><MovieDetailPage /></Protected>} />
+      <Route path="/watchlist" element={<Protected><WatchlistPage /></Protected>} />
+      <Route path="/ratings" element={<Protected><RatingsPage /></Protected>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  );
+}
