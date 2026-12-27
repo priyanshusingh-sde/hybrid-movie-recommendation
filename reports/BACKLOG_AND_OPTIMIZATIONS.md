@@ -12,8 +12,8 @@
   - End-to-end PyTorch **Context-Gated Mixture-of-Experts LTR**: `score(u,i) = Σ_s softmax(g(temporal, user, item, conf))_s · norm_score_s + residual(x)` trained with listwise softmax loss (+ rolling latest-5 `.pt` epoch checkpoints & 5 seeds)
   - Time-aware query sample weighting (`exp(-λ·age)`) inside LambdaRank / neural LTR
   - Plot dynamic gate weights `w_CF(t, n)` vs. `w_content(t, n)` vs. `w_pop(t, n)` for interpretability
-- [ ] **SHAP Explainability (`E13`):** global beeswarm + per-user waterfall explanations on `E9` LightGBM LambdaRank
-- [ ] **Diversity / Popularity-Bias Re-Ranking (`RQ5` / `E14`):** MMR, genre calibration, and exposure-Gini frontier on top of `E9` / `E10`
+- [x] **SHAP Explainability (`E13`):** global top-20 bar + cold `<20` vs heavy `>50` group attribution on `E9` (`reports/figures/shap_global_top20.png`, `shap_cold_vs_heavy.png`; optional per-user waterfall explanations for demo app remain)
+- [x] **Diversity / Popularity-Bias Re-Ranking (`RQ5` / `E14`):** MMR & Steck genre calibration frontiers on top-100 `E9` 5-seed pool (`reports/figures/rq5_rerank_frontier.png`, `reports/capstone_analysis_results.md`)
 - [ ] **Optional Contrastive Fine-Tuning (RQ1):** fine-tune `all-MiniLM-L6-v2` on training co-likes **only after** full Wikipedia plots are backfilled
 - [ ] **Full Production Demo App:** `FastAPI` recommendation/explanation endpoints (currently `/health` stub only), `SQLite`/`PostgreSQL`, `React + Vite + Tailwind` UI, `Docker` + `docker-compose`
 
@@ -32,6 +32,6 @@
 - [ ] **`E9` + `E10` stacking / blending:** test blending `E9` LightGBM LambdaRank (`0.16058`) + `E10` PyTorch MLP (`0.14980`) + `ConfidenceGated_E9_fallback` (`+0.00031, p=0.0242`) on `val_s5k`
 - [ ] **`E10` MLP speed & tuning:** `m02` seed `45` reached `best_ep=23/24`; vectorizing user-group softmax (padded tensor batching instead of Python loop) would cut CPU epoch time `3–5×` and enable fuller Optuna tuning
 - [ ] **`ML-100K` prototype Optuna option:** add optional `--tune` flag for `prototype.py` (keeps default `32.5s` fast run intact)
-- [ ] **Report sync:** refresh [MASTER_RESULTS.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/MASTER_RESULTS.md) to include `ML-100K v0.1`, `cold_start_h1_h3.md`, and `rq4_cross_dataset.md` summary rows
+- [x] **Report sync:** refreshed [MASTER_RESULTS.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/MASTER_RESULTS.md) to include `ML-100K v0.1`, `cold_start_h1_h3.md`, `rq4_cross_dataset.md`, `capstone_analysis_results.md`, and `rq_h_synthesis.md`
 - [ ] **Cold-start `ML-20M` `E9` evaluation:** add full cold-user (`K=5/10/20`) candidate scoring through `E9` (currently `ease_cf`, `pop`, `hmm_cold_user_neighbor`, `minilm`, `genre_jaccard` are compared directly)
 - [ ] **Full-population `ML-20M` test check:** verify winning final models on `25k–50k` or all `138k` test users once architecture is frozen

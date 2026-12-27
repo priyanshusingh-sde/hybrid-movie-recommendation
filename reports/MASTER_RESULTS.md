@@ -47,16 +47,23 @@ The initial auto-generated scaffold (`results_e1_e15.md`) numbered experiments `
 | `E8` | — | Logistic-regression stacker | Done |
 | `E9` | `E12` | LightGBM LambdaRank (5 seeds + no-era + neg 20/50/100) | Done |
 | `E10` | — | PyTorch MLP ranker (listwise vs BPR, 5 seeds, resumed 24ep) | Done |
-| Pending | `E6 (RQ4)` / `E13` / `E14` / `E15` | Random-split RQ4, SHAP, MMR/diversity, Global-time & cold-user | Pending |
+| Pending | `E6 (RQ4)` / `E13` / `E14` / `E15` | Random-split RQ4, SHAP, MMR/diversity, Global-time & cold-user | **Done** (`rq4_cross_dataset.md`, `cold_start_h1_h3.md`, `capstone_analysis_results.md`, `rq_h_synthesis.md`) |
 
-## 3. Research Question Summary So Far
+## 3. Additional Completed Cross-Dataset, Cold-Start & Capstone Runs
+- **ML-100K v0.1 (`test`, `943` users):** `E10_pytorch_mlp` **`0.17447`** > `E8` `0.17261` > `E3_ease` `0.16564` > `E9` `0.16160` > `E7a` `0.15216` > `E6a` `0.09544` ([ml100k_v01_results.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/ml100k_v01_results.md)).
+- **Cold-Start & Confidence-Gated Fusion (`H1`, `H3`):** `hmm_cold_item_neighbor_minilm` **`0.00163`** (`HR@10=0.00886`) vs pop/CF `0.00000` on `global_time`; `ConfidenceGated_E9_fallback` **`0.15832`** (`Δ=+0.00031, p=0.0242`) vs `E9_s42` ([cold_start_h1_h3.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/cold_start_h1_h3.md)).
+- **RQ4 Split Protocol & Final-Refit (`ML-1M` & `ML-20M`):** `random → user_chrono` cuts `E9` by **`-55.5%`** (`ML-1M`: `0.29693 → 0.13206`) and **`-51.9%`** (`ML-20M`: `0.30296 → 0.14558`). Final-refit (`train+val` Stage 1) lifts `E9` by `+0.02049` / `+0.02172` ([rq4_cross_dataset.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/rq4_cross_dataset.md)).
+- **Capstone Analysis (Wilcoxon + 2,000-Bootstrap 95% CI + Holm, LOFO, SHAP, RQ5 MMR/Calibration):** [capstone_analysis_results.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/capstone_analysis_results.md) & full cautious synthesis in [rq_h_synthesis.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/rq_h_synthesis.md).
+
+## 4. Research Question Summary
 
 - **RQ1 (content):** On `has_overview=True` (`195` movies with Wikipedia plots), `all-MiniLM-L6-v2_full` (`0.01410`) beats `tfidf_title_plot` (`0.00473`) by **`3.0×`** and `title_only` (`0.00061`) by **`23.1×`**. Overall, `tfidf_title_plot` won (`0.00932`) only because `99.3%` of movies currently lack plots. Pre-`2008-01-01Z` training-period tags (`train_tags_tfidf`) add **`+0.00132`** over `EASE` (exceeding leaky Genome's `+0.00058`).
-- **RQ2 (ranking vs linear blend):** `E9` LightGBM LambdaRank (**`0.16058`**) beats `E7a_linear_ndcg10` (`0.13699`) by **`+17.2%`** (`p=2.86e-76`) and `E10` PyTorch MLP (**`0.14980`** resumed 24ep) beats `E7a` by **`+9.4%`**. Rule 3 confirmed twice: `E6a` RMSE blend (`0.11200`) trails `E7a` (`0.13699`) by **`-22.3%`**.
-- **RQ3 (context & non-linear meta-model):** Removing the 3 era features from `E9` (seed 42) drops `0.15801 → 0.15355` (`-0.00446`), proving **~79%** of `E9`'s lift over `E7a` is pure non-linear Stage-1 fusion & non-era context (`u_history_len`, `x_pop_minus_user_usual`, etc.). Light users (`<20`) gained **`+28.0%`** (`0.11707 → 0.14990`).
-- **RQ5 (preview):** `E9` simultaneously increased `Coverage@10` (**`+34.5%`**, `0.06082 → 0.08179`), raised `Novelty@10` (`9.403 → 9.859`), and lowered `Gini@10` (`0.99150 → 0.98435`) over `E7a`. Full MMR/calibration trade-off frontier (`E14`) still ahead.
+- **RQ2 (ranking vs linear blend):** `E9` LightGBM LambdaRank (**`0.16058`**) beats `E7a_linear_ndcg10` (`0.13699`) by **`+17.2%`** (`p_holm=1.60e-73`) and `E10` PyTorch MLP (**`0.14980`** resumed 24ep; `0.14924` initial 12ep `p_holm=5.94e-29`) beats `E7a` by **`+9.4%`**. Rule 3 confirmed twice: `E6a` RMSE blend (`0.11200`) trails `E7a` (`0.13699`) by **`-22.3%`** (`p_holm=2.91e-110`).
+- **RQ3 (context & non-linear meta-model):** Removing `USER_CTX` hurts cold/light (`<20`) users **`7.7×`** more than heavy (`>50`) users (`-0.01005` vs `-0.00130`); SHAP shifts from `BASE_CF` (`58.15%` heavy vs `50.94%` cold) to context/content (`CROSS_CTX` `20.20%`, `USER_CTX` `9.06%`). Removing the 3 era cols drops `E9` `0.15801 → 0.15355`, so ~79% of lift over `E7a` is non-era context & non-linear fusion.
+- **RQ4 (split protocol):** Only `~44–48%` of random-split `E9` `NDCG@10` survives chronological evaluation (`-55.5%` ML-1M, `-51.9%` ML-20M).
+- **RQ5 (diversity, coverage, novelty & popularity bias):** `E9` improves `Coverage@10` (`+34.5%`), `Novelty@10` (`9.403 → 9.859`), and `Gini@10` (`0.99150 → 0.98435`) over `E7a`. Post-hoc val-selected Genre Calibration (`β=0.1`) slashes `Genre KL` `-11.2%` at `-0.03%` `NDCG@10`; MMR (`λ=0.9`) boosts `ILD@10` `+3.4%` at `-0.61%` `NDCG@10`.
 
-## 4. Remaining Open Data / Future Milestones
+## 5. Remaining Open Data / Demo App Milestones
 - Full resumable Wikipedia plot backfill (`195 / 27,278` collected so far; live external API crawl).
-- ML-100K & ML-1M raw downloads (not present in `data/raw/` yet; demographics verified on unit fixtures only).
-- Next research milestones: SHAP attribution, random-split RQ4 comparison, MMR/diversity re-ranking, global-time & cold-user stress test, then FastAPI + React/Vite/Tailwind + Docker demo app.
+- FastAPI recommendation/explanation backend + React/Vite/Tailwind UI + Docker demo app.
+- Optional future research items tracked in [BACKLOG_AND_OPTIMIZATIONS.md](file:///s:/CODING%20STUFF/AIML/HMR/reports/BACKLOG_AND_OPTIMIZATIONS.md).
