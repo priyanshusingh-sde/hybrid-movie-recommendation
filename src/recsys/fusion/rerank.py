@@ -177,7 +177,7 @@ def mean_genre_kl_divergence(
 ) -> float:
     """Mean calibration KL(p(g|u) || q_tilde(g|R_u)) across evaluated users (lower = better calibrated)."""
     kls: list[float] = []
-    for recs, u in zip(recommendations, user_idxs):
+    for recs, u in zip(recommendations, user_idxs, strict=True):
         if not recs:
             continue
         p = user_genre_dists[int(u)].astype(np.float64)

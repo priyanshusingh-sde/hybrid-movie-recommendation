@@ -10,12 +10,11 @@ Strict Rules enforced:
 
 from __future__ import annotations
 
-import json
 import math
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 import joblib
 import numpy as np
@@ -133,7 +132,7 @@ def build_train_stats(
 
     global_mean = float(r_arr.mean(dtype=np.float64)) if r_arr.size else 0.0
     ref_ts = int(t_arr.max()) if t_arr.size else 0
-    pred_year = datetime.fromtimestamp(ref_ts, tz=timezone.utc).year if ref_ts > 0 else 2000
+    pred_year = datetime.fromtimestamp(ref_ts, tz=UTC).year if ref_ts > 0 else 2000
 
     # --- ITEM features from split.train + static catalog ---
     i_pop = np.bincount(i_arr, minlength=n_i).astype(np.float32)
@@ -225,7 +224,7 @@ def build_train_stats(
         chg = np.flatnonzero(pu_s[1:] != pu_s[:-1]) + 1
         starts = np.concatenate(([0], chg))
         ends = np.concatenate((chg, [pu_s.size]))
-        for s, e in zip(starts, ends):
+        for s, e in zip(starts, ends, strict=True):
             u_liked_items[int(pu_s[s])] = pi_s[s:e]
     # Fallback to all train items for users with zero positive ratings
     all_order = np.argsort(u_arr, kind="mergesort")
@@ -234,7 +233,7 @@ def build_train_stats(
         chg = np.flatnonzero(au_s[1:] != au_s[:-1]) + 1
         starts = np.concatenate(([0], chg))
         ends = np.concatenate((chg, [au_s.size]))
-        for s, e in zip(starts, ends):
+        for s, e in zip(starts, ends, strict=True):
             u = int(au_s[s])
             if u_liked_items[u].size == 0:
                 u_liked_items[u] = ai_s[s:e]
@@ -310,7 +309,7 @@ def compute_max_cos_to_liked(
     starts = np.concatenate(([0], chg))
     ends = np.concatenate((chg, [n_rows]))
 
-    for s, e in zip(starts, ends):
+    for s, e in zip(starts, ends, strict=True):
         u = int(u_s[s])
         liked = u_liked_items[u]
         if liked.size == 0:
@@ -388,7 +387,7 @@ def enrich_candidates_with_features(
     # Optional validation labels (binary >= 4.0 and graded half-star variant)
     if val_ratings_lookup is not None:
         ratings = np.array(
-            [val_ratings_lookup.get((int(uu), int(ii)), np.nan) for uu, ii in zip(u.tolist(), i.tolist())],
+            [val_ratings_lookup.get((int(uu), int(ii)), np.nan) for uu, ii in zip(u.tolist(), i.tolist(), strict=True)],
             dtype=np.float32,
         )
         out["label_bin"] = np.where(np.isfinite(ratings) & (ratings >= relevant_threshold), 1, 0).astype(np.int8)
@@ -431,7 +430,7 @@ def sample_meta_negatives(
     starts = np.concatenate(([0], chg))
     ends = np.concatenate((chg, [len(u_s)]))
 
-    for s, e in zip(starts, ends):
+    for s, e in zip(starts, ends, strict=True):
         idx_block = order[s:e]
         y_block = y_arr[idx_block]
         pos_idx = idx_block[y_block > 0]

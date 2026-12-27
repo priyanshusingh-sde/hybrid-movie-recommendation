@@ -158,7 +158,7 @@ def _fast_group_ndcg10(
     ends: np.ndarray,
 ) -> float:
     vals: list[float] = []
-    for s, e in zip(starts, ends):
+    for s, e in zip(starts, ends, strict=True):
         sub_y = labels[s:e]
         pos_mask = sub_y > 0.0
         if not np.any(pos_mask):

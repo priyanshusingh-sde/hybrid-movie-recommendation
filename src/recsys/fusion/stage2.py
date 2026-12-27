@@ -9,9 +9,10 @@ pool-restricted), ensuring strict apples-to-apples comparisons.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -107,7 +108,7 @@ def _top_k_indices_grouped(
     ends = np.concatenate((chg, [len(u_s)]))
 
     recs: dict[int, list[int]] = {}
-    for s, e in zip(starts, ends):
+    for s, e in zip(starts, ends, strict=True):
         u = int(u_s[s])
         sub_i = i_s[s:e]
         sub_p = p_s[s:e]
@@ -325,7 +326,7 @@ def fit_linear_blend_rmse(
     k = len(scorer_names)
     if len(y) == 0:
         w_eq = np.full(k, 1.0 / max(1, k))
-        return LinearBlendFusion(dict(zip(scorer_names, w_eq.tolist())), tuple(scorer_names), "E6_linear_rmse", True), {"rmse": None, "n_rated": 0}
+        return LinearBlendFusion(dict(zip(scorer_names, w_eq.tolist(), strict=True)), tuple(scorer_names), "E6_linear_rmse", True), {"rmse": None, "n_rated": 0}
 
     # Affine calibration (a * blend + b) so normalized scores map cleanly to rating scale
     def _loss(params: np.ndarray) -> float:
@@ -345,7 +346,7 @@ def fit_linear_blend_rmse(
     w_opt = np.clip(res.x[:k], 0.0, 1.0)
     w_opt = w_opt / max(float(w_opt.sum()), 1e-12)
     rmse = float(math.sqrt(max(0.0, float(res.fun))))
-    w_dict = {s: round(float(wv), 6) for s, wv in zip(scorer_names, w_opt.tolist())}
+    w_dict = {s: round(float(wv), 6) for s, wv in zip(scorer_names, w_opt.tolist(), strict=True)}
     return (
         LinearBlendFusion(w_dict, tuple(scorer_names), "E6_linear_rmse_diag", is_diagnostic_e6=True),
         {"fit_rmse": round(rmse, 5), "n_rated_rows": int(len(y)), "scale_a": round(float(res.x[k]), 5), "bias_b": round(float(res.x[k + 1]), 5)},
@@ -451,7 +452,7 @@ def fit_linear_blend_ndcg(
                         best_w = w_try
                         improved = True
 
-    w_dict = {s: round(float(wv), 6) for s, wv in zip(scorer_names, best_w.tolist())}
+    w_dict = {s: round(float(wv), 6) for s, wv in zip(scorer_names, best_w.tolist(), strict=True)}
     return (
         LinearBlendFusion(w_dict, tuple(scorer_names), "E7a_linear_ndcg10", is_diagnostic_e6=False),
         {"val_ndcg@10": round(best_ndcg, 5), "n_random_trials": n_random_trials, "weights": w_dict},
