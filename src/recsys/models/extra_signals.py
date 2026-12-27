@@ -15,7 +15,7 @@ Signals:
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -38,7 +38,7 @@ ALLOWED_DEMOGRAPHIC_DATASETS: frozenset[str] = frozenset({"ml-100k", "ml-1m"})
 def _parse_iso_to_unix_s(ts_iso: str) -> int:
     dt = datetime.fromisoformat(ts_iso.replace("Z", "+00:00"))
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return int(dt.timestamp())
 
 
@@ -375,7 +375,7 @@ def filter_tags_before_global_cutoff(
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Keep strictly tags with ``timestamp < global_cutoff`` (and optional per-user train cutoff)."""
     cutoff_ts = _parse_iso_to_unix_s(global_cutoff) if isinstance(global_cutoff, str) else int(global_cutoff)
-    cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=timezone.utc).isoformat()
+    cutoff_iso = datetime.fromtimestamp(cutoff_ts, tz=UTC).isoformat()
     if tags_df is None or tags_df.empty:
         return pd.DataFrame(columns=["user_idx", "item_idx", "tag", "timestamp"]), {
             "global_cutoff_ts": cutoff_ts,

@@ -68,7 +68,7 @@ class _BaseProfileScorer(BaseScorer):
         change = np.flatnonzero(u_arr[1:] != u_arr[:-1]) + 1
         starts = np.concatenate(([0], change))
         ends = np.concatenate((change, [u_arr.size]))
-        for s, e in zip(starts, ends):
+        for s, e in zip(starts, ends, strict=True):
             u = int(u_arr[s])
             self._user_items[u] = i_arr[s:e]
             self._user_ratings[u] = r_arr[s:e]
