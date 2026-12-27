@@ -1,6 +1,6 @@
 """Stage 1 base scorers and candidate generation."""
 
-from recsys.models.base import BaseScorer
+from recsys.models.base import BaseRecommender, BaseScorer
 from recsys.models.baselines import (
     ContentCosineScorer,
     ItemKNNBaseline,
@@ -9,8 +9,8 @@ from recsys.models.baselines import (
 )
 from recsys.models.candidates import CandidateGenerator
 from recsys.models.cf import (
-    BPRMFScorer,
     BiasedMFSGD,
+    BPRMFScorer,
     EASEScorer,
     ImplicitALSScorer,
     ItemKNNAdjustedCosine,
@@ -25,6 +25,7 @@ from recsys.models.non_personalized import (
 
 __all__ = [
     "BPRMFScorer",
+    "BaseRecommender",
     "BaseScorer",
     "BiasedMFSGD",
     "CandidateGenerator",

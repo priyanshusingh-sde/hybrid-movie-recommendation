@@ -7,10 +7,11 @@ from scipy import sparse
 
 from recsys.data.schema import SplitBundle
 from recsys.features.content import ContentFeatures
-from recsys.models.base import BaseScorer
+from recsys.models.base import BaseRecommender
+from recsys.models.non_personalized import compute_bayesian_item_mean, compute_item_counts
 
 
-class RandomScorer(BaseScorer):
+class RandomScorer(BaseRecommender):
     """Deterministic seeded random scorer (sanity floor)."""
 
     name = "random"
@@ -28,8 +29,8 @@ class RandomScorer(BaseScorer):
         return rng.random(self._n_items, dtype=np.float32)
 
 
-class PopularityScorer(BaseScorer):
-    """Train-only popularity scorer (positive interaction count or Bayesian mean)."""
+class PopularityScorer(BaseRecommender):
+    """Train-only popularity scorer delegating to shared non-personalized helpers."""
 
     name = "popularity"
 
@@ -42,22 +43,18 @@ class PopularityScorer(BaseScorer):
         self.train_counts_: np.ndarray | None = None
 
     def fit(self, split: SplitBundle) -> PopularityScorer:
+        """Fit popularity counts or Bayesian item mean strictly on ``split.train``."""
         items = split.train["item_idx"].to_numpy(dtype=np.int32)
         ratings = split.train["rating"].to_numpy(dtype=np.float32)
-        counts = np.bincount(items, minlength=split.n_items).astype(np.float32)
-        self.train_counts_ = counts
+        self.train_counts_ = compute_item_counts(items, split.n_items)
 
         if self.mode == "interaction_count":
-            self.scores_ = counts
+            self.scores_ = self.train_counts_
         elif self.mode == "positive_count":
             pos = ratings >= split.relevant_threshold
-            self.scores_ = np.bincount(items[pos], minlength=split.n_items).astype(np.float32)
+            self.scores_ = compute_item_counts(items, split.n_items, mask=pos)
         else:
-            global_mean = float(ratings.mean()) if len(ratings) else 0.0
-            sums = np.bincount(items, weights=ratings, minlength=split.n_items).astype(np.float32)
-            self.scores_ = (
-                sums + self.prior_strength * global_mean
-            ) / (counts + self.prior_strength)
+            _, self.scores_ = compute_bayesian_item_mean(items, ratings, split.n_items, self.prior_strength)
         return self
 
     def score_all(self, user_idx: int) -> np.ndarray:
@@ -67,7 +64,7 @@ class PopularityScorer(BaseScorer):
         return self.scores_.copy()
 
 
-class ContentCosineScorer(BaseScorer):
+class ContentCosineScorer(BaseRecommender):
     """User positive-history centroid cosine scorer over any RQ1 ContentFeatures."""
 
     def __init__(self, features: ContentFeatures, *, name: str | None = None) -> None:
@@ -108,7 +105,7 @@ class ContentCosineScorer(BaseScorer):
         return (dense @ profile).astype(np.float32)
 
 
-class ItemKNNBaseline(BaseScorer):
+class ItemKNNBaseline(BaseRecommender):
     """Sparse shrunk cosine Item-Item CF fitted strictly on train positives."""
 
     name = "item_knn"
