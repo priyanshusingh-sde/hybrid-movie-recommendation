@@ -108,8 +108,32 @@ async function request<T>(
   return body as T;
 }
 
-const recCache = new Map<string, { ts: number; data: RecommendationsResponse }>();
-const REC_CACHE_TTL_MS = 60_000;
+/** Short-TTL in-memory cache for recommendation responses, invalidated on any user mutation. */
+export class RecommendationsCache {
+  private readonly store = new Map<string, { ts: number; data: RecommendationsResponse }>();
+
+  constructor(private readonly ttlMs: number = 60_000) {}
+
+  get(key: string): RecommendationsResponse | null {
+    const hit = this.store.get(key);
+    if (!hit) return null;
+    if (Date.now() - hit.ts >= this.ttlMs) {
+      this.store.delete(key);
+      return null;
+    }
+    return hit.data;
+  }
+
+  set(key: string, data: RecommendationsResponse): void {
+    this.store.set(key, { ts: Date.now(), data });
+  }
+
+  clear(): void {
+    this.store.clear();
+  }
+}
+
+const recCache = new RecommendationsCache(60_000);
 
 export function clearRecommendationsCache(): void {
   recCache.clear();
@@ -242,12 +266,12 @@ export const api = {
     const cacheKey = `${getStoredToken() ?? "anon"}|${qs.toString()}`;
     if (!params.bypassCache) {
       const hit = recCache.get(cacheKey);
-      if (hit && Date.now() - hit.ts < REC_CACHE_TTL_MS) {
-        return hit.data;
+      if (hit) {
+        return hit;
       }
     }
     const data = await request<RecommendationsResponse>(`/api/v1/recommendations?${qs.toString()}`);
-    recCache.set(cacheKey, { ts: Date.now(), data });
+    recCache.set(cacheKey, data);
     return data;
   },
 

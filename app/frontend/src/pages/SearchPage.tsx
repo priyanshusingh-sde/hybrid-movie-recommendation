@@ -8,11 +8,7 @@ import { CardGridSkeleton, EmptyState, ErrorBanner } from "../components/StateVi
 import { StatusBadge } from "../components/StatusBadge";
 import { TitleCard } from "../components/TitleCard";
 import { useAuth } from "../context/AuthContext";
-
-interface ToastState {
-  msg: string;
-  undo?: () => Promise<void>;
-}
+import { useToast } from "../hooks/useToast";
 
 export function SearchPage() {
   const { user, isFeatureEnabled, refreshUser, bumpRatingsVersion } = useAuth();
@@ -20,12 +16,7 @@ export function SearchPage() {
   const [mode, setMode] = useState<"title" | "semantic">("title");
   const [watchlistSet, setWatchlistSet] = useState<Set<number>>(new Set());
   const [userRatings, setUserRatings] = useState<Record<number, number>>({});
-  const [toast, setToast] = useState<ToastState | null>(null);
-
-  const showToast = (msg: string, undo?: () => Promise<void>) => {
-    setToast({ msg, undo });
-    window.setTimeout(() => setToast((t) => (t?.msg === msg ? null : t)), 6000);
-  };
+  const { toast, showToast, dismissToast } = useToast(6000);
 
   useEffect(() => {
     if (!user) return;
@@ -219,7 +210,7 @@ export function SearchPage() {
               type="button"
               onClick={() => {
                 const fn = toast.undo;
-                setToast(null);
+                dismissToast();
                 if (fn) void fn();
               }}
               className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/20 px-2 py-1 text-indigo-300 hover:bg-indigo-500/35"

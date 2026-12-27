@@ -29,11 +29,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { TitleCard } from "../components/TitleCard";
 import { WhyThisMovieModal } from "../components/WhyThisMovieModal";
 import { useAuth } from "../context/AuthContext";
-
-interface ToastState {
-  msg: string;
-  undo?: () => Promise<void>;
-}
+import { useToast } from "../hooks/useToast";
 
 function RecommendationRow({
   title,
@@ -205,13 +201,8 @@ export function HomePage() {
   const [watchlistSet, setWatchlistSet] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<ToastState | null>(null);
+  const { toast, showToast, dismissToast } = useToast(6000);
   const [whyItem, setWhyItem] = useState<RecommendationOut | null>(null);
-
-  const showToast = (msg: string, undo?: () => Promise<void>) => {
-    setToast({ msg, undo });
-    window.setTimeout(() => setToast((t) => (t?.msg === msg ? null : t)), 6000);
-  };
 
   useEffect(() => {
     if (!moodEnabled) return;
@@ -542,7 +533,7 @@ export function HomePage() {
               type="button"
               onClick={() => {
                 const fn = toast.undo!;
-                setToast(null);
+                dismissToast();
                 void fn();
               }}
               className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 font-semibold text-emerald-100 hover:bg-emerald-500/30"
