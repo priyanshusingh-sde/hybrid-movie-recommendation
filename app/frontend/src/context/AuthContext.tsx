@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, getStoredToken, setStoredToken } from "../api/client";
-import type { UserSummary } from "../api/types";
+import type { FeatureFlagOut, UserSummary } from "../api/types";
 
 interface AuthContextValue {
   user: UserSummary | null;
   loading: boolean;
   ratingsVersion: number;
   skippedGenres: string[];
+  features: Record<string, FeatureFlagOut>;
+  isFeatureEnabled: (key: string) => boolean;
   setSession: (token: string, user: UserSummary) => void;
   refreshUser: () => Promise<void>;
   bumpRatingsVersion: () => void;
@@ -21,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [ratingsVersion, setRatingsVersion] = useState<number>(0);
+  const [features, setFeatures] = useState<Record<string, FeatureFlagOut>>({});
   const [skippedGenres, setSkippedGenresState] = useState<string[]>(() => {
     try {
       const raw = window.localStorage.getItem(GENRES_KEY);
@@ -38,6 +41,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // ignore
     }
   }, []);
+
+  const isFeatureEnabled = useCallback(
+    (key: string) => {
+      // Default true only if feature endpoint hasn't returned flags yet (tests/older backends)
+      if (!(key in features)) return true;
+      return features[key].enabled;
+    },
+    [features]
+  );
 
   const refreshUser = useCallback(async () => {
     const token = getStoredToken();
@@ -59,6 +71,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refreshUser();
+    void api
+      .features()
+      .then((res) => {
+        const map: Record<string, FeatureFlagOut> = {};
+        for (const f of res.flags) map[f.key] = f;
+        setFeatures(map);
+      })
+      .catch(() => {
+        // Keep graceful defaults if feature registry unreachable
+      });
   }, [refreshUser]);
 
   const setSession = useCallback((token: string, nextUser: UserSummary) => {
@@ -85,6 +107,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         ratingsVersion,
         skippedGenres,
+        features,
+        isFeatureEnabled,
         setSession,
         refreshUser,
         bumpRatingsVersion,

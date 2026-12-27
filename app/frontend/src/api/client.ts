@@ -1,13 +1,20 @@
 import type {
+  AdminModelComparisonResponse,
   FeedbackAction,
   FeedbackResponse,
+  FeaturesResponse,
+  GroupRecommendResponse,
   ModelInfoResponse,
+  MoodPresetOut,
   MovieCard,
   MovieDetail,
   PaginatedResponse,
   RatingResponse,
   RecommendationsResponse,
+  SemanticSearchResponse,
   SimilarMovieItem,
+  SurpriseMeResponse,
+  TasteProfileResponse,
   TokenResponse,
   TrendsResponse,
   UserSummary,
@@ -190,6 +197,7 @@ export const api = {
   recommendations(params: {
     n?: number;
     genres?: string;
+    mood?: string;
     min_year?: number;
     max_year?: number;
     has_overview_only?: boolean;
@@ -199,6 +207,7 @@ export const api = {
     const qs = new URLSearchParams();
     qs.set("n", String(params.n ?? 12));
     if (params.genres) qs.set("genres", params.genres);
+    if (params.mood) qs.set("mood", params.mood);
     if (params.min_year) qs.set("min_year", String(params.min_year));
     if (params.max_year) qs.set("max_year", String(params.max_year));
     if (params.has_overview_only) qs.set("has_overview_only", "true");
@@ -246,5 +255,46 @@ export const api = {
 
   modelInfo(): Promise<ModelInfoResponse> {
     return request<ModelInfoResponse>("/api/v1/model/info", {}, { auth: false });
+  },
+
+  features(): Promise<FeaturesResponse> {
+    return request<FeaturesResponse>("/api/v1/features", {}, { auth: false });
+  },
+
+  moods(): Promise<MoodPresetOut[]> {
+    return request<MoodPresetOut[]>("/api/v1/moods", {}, { auth: false });
+  },
+
+  semanticSearch(query: string, limit = 12): Promise<SemanticSearchResponse> {
+    return request<SemanticSearchResponse>(
+      "/api/v1/search/semantic",
+      { method: "POST", body: JSON.stringify({ query, limit }) },
+      { auth: false }
+    );
+  },
+
+  groupRecommendations(payload: {
+    members: Array<{ name: string; ratings: Array<{ movie_id: number; rating: number }> }>;
+    n?: number;
+    genres?: string[];
+  }): Promise<GroupRecommendResponse> {
+    return request<GroupRecommendResponse>(
+      "/api/v1/group/recommendations",
+      { method: "POST", body: JSON.stringify(payload) },
+      { auth: false }
+    );
+  },
+
+  tasteProfile(): Promise<TasteProfileResponse> {
+    return request<TasteProfileResponse>("/api/v1/taste-profile");
+  },
+
+  adminModels(): Promise<AdminModelComparisonResponse> {
+    return request<AdminModelComparisonResponse>("/api/v1/admin/models", {}, { auth: false });
+  },
+
+  surpriseMe(genres?: string): Promise<SurpriseMeResponse> {
+    const qs = genres ? `?genres=${encodeURIComponent(genres)}` : "";
+    return request<SurpriseMeResponse>(`/api/v1/recommendations/surprise${qs}`);
   },
 };

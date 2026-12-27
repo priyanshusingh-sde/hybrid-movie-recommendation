@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.backend.features import FeatureFlags
 from recsys.logger import get_logger
 
 logger = get_logger("app.backend.settings")
@@ -43,6 +44,11 @@ class Settings:
     auto_seed_movies: bool
     require_no_demographics: bool
     app_env: str
+    features: FeatureFlags = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.features is None:
+            object.__setattr__(self, "features", FeatureFlags.from_env())
 
 
 @lru_cache(maxsize=1)
@@ -86,4 +92,5 @@ def get_settings() -> Settings:
         auto_seed_movies=os.environ.get("AUTO_SEED_MOVIES", "true").strip().lower() in {"1", "true", "yes"},
         require_no_demographics=os.environ.get("REQUIRE_NO_DEMOGRAPHICS", "true").strip().lower() in {"1", "true", "yes"},
         app_env=app_env,
+        features=FeatureFlags.from_env(),
     )

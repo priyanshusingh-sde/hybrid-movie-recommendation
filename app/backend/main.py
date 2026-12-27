@@ -21,15 +21,20 @@ from sqlalchemy.orm import Session
 
 from app.backend.db import Base, get_db, make_engine, make_session_factory
 from app.backend.errors import register_error_handlers
+from app.backend.features import require_feature
 from app.backend.models import Feedback, Movie, Rating, RecommendationLog, User, WatchlistItem
 from app.backend.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
 from app.backend.schemas import (
     AccountDeletedResponse,
+    FeatureFlagOut,
+    FeaturesResponse,
     FeedbackCreateRequest,
     FeedbackResponse,
+    GroupRecommendRequest,
     HealthResponse,
     LoginRequest,
     ModelInfoResponse,
+    MoodPresetOut,
     MovieCard,
     MovieDetail,
     PaginatedResponse,
@@ -40,7 +45,11 @@ from app.backend.schemas import (
     RecommendationOut,
     RecommendationsResponse,
     RegisterRequest,
+    SemanticSearchItem,
+    SemanticSearchRequest,
+    SemanticSearchResponse,
     SimilarMovieItem,
+    SurpriseMeResponse,
     TokenResponse,
     TrendsResponse,
     UserSummary,
@@ -62,6 +71,15 @@ from app.backend.services import (
     movie_to_card,
     seed_movies_if_empty,
     split_pipe,
+)
+from app.backend.services_features import (
+    MOOD_PRESETS,
+    compute_group_recommendations,
+    compute_taste_profile,
+    filter_movie_ids_by_mood,
+    load_admin_model_comparison,
+    pick_surprise_movie,
+    semantic_search_movies,
 )
 from app.backend.settings import Settings, get_settings
 from recsys.logger import get_logger
@@ -456,6 +474,7 @@ def create_app(
         request: Request,
         n: int = Query(default=10, ge=1, le=50),
         genres: str | None = Query(default=None, description="Comma-separated genre filter, e.g. Sci-Fi,Thriller"),
+        mood: str | None = Query(default=None, description="Tag-based mood/theme preset key (feature-flagged)"),
         min_year: int | None = Query(default=None, ge=1880, le=2100),
         max_year: int | None = Query(default=None, ge=1880, le=2100),
         has_overview_only: bool = Query(default=False),
@@ -466,6 +485,10 @@ def create_app(
     ) -> RecommendationsResponse:
         if min_year is not None and max_year is not None and min_year > max_year:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="min_year cannot exceed max_year.")
+        if diversity_lambda is not None and diversity_lambda < 1.0:
+            require_feature(request, "discovery_slider")
+        if mood and mood.strip():
+            require_feature(request, "mood_filters")
         bundle, recommender = _require_recommender(request)
 
         # Pull current app user's ratings (strictly separate from MovieLens user IDs!)
@@ -478,23 +501,33 @@ def create_app(
             }
             for r in r_rows
         ]
-        # Exclude hidden / not_interested feedback movies
+        # Exclude hidden / not_interested / seen_it feedback movies
         hidden_rows = db.scalars(
             select(Feedback.movie_id).where(
-                and_(Feedback.user_id == user.id, Feedback.action.in_(("hide", "not_interested")))
+                and_(Feedback.user_id == user.id, Feedback.action.in_(("hide", "not_interested", "seen_it")))
             )
         ).all()
         hidden_ids = sorted({int(mid) for mid in hidden_rows})
 
         genre_list = [g.strip() for g in genres.split(",") if g.strip()] if genres else None
-        if not genre_list and not user_ratings and user.preferred_genres:
+        if not genre_list and not user_ratings and user.preferred_genres and not (mood and mood.strip()):
             genre_list = split_pipe(user.preferred_genres)
+
+        # If mood preset given, restrict candidates by excluding movies outside that mood set
+        effective_hidden = list(hidden_ids)
+        if mood and mood.strip():
+            if mood.strip().lower() not in MOOD_PRESETS:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown mood preset '{mood}'.")
+            allowed_mood = filter_movie_ids_by_mood(bundle, mood)
+            if allowed_mood:
+                mood_excluded = [int(mid) for mid in bundle.movie_id_to_idx if mid not in allowed_mood]
+                effective_hidden = sorted(set(effective_hidden).union(mood_excluded))
 
         flt = RecommendationFilters(
             genres=genre_list,
             min_year=min_year,
             max_year=max_year,
-            hidden_movie_ids=hidden_ids,
+            hidden_movie_ids=effective_hidden,
             has_overview_only=has_overview_only,
             diversity_lambda=diversity_lambda,
             calibration_beta=calibration_beta,
@@ -670,7 +703,132 @@ def create_app(
     @app.get("/api/v1/trends", response_model=TrendsResponse, tags=["Insights"])
     def get_trends(request: Request, db: Session = Depends(get_db)) -> TrendsResponse:
         """Descriptive historical EDA trends from ML-20M (never fed to model selection)."""
+        require_feature(request, "trends_dashboard")
         return load_trends_payload(request.app.state.settings.eda_stats_json, db)
+
+    # ------------------------------------------------------------------
+    # Feature Flags & 9 Optional Features
+    # ------------------------------------------------------------------
+    @app.get("/api/v1/features", response_model=FeaturesResponse, tags=["Features"])
+    def get_features(request: Request) -> FeaturesResponse:
+        """Return active feature flags and their evaluation status ('evaluated' vs 'demo-only')."""
+        flags = request.app.state.settings.features
+        return FeaturesResponse(flags=[FeatureFlagOut(**item) for item in flags.to_payload()])
+
+    @app.get("/api/v1/moods", response_model=list[MoodPresetOut], tags=["Features"])
+    def get_moods(request: Request) -> list[MoodPresetOut]:
+        """Curated tag-driven mood/theme presets (feature: mood_filters, demo-only)."""
+        require_feature(request, "mood_filters")
+        return [
+            MoodPresetOut(key=k, label=v["label"], tags=list(v["tags"]), genres=list(v["genres"]))
+            for k, v in MOOD_PRESETS.items()
+        ]
+
+    @app.post("/api/v1/search/semantic", response_model=SemanticSearchResponse, tags=["Features"])
+    def post_semantic_search(
+        payload: SemanticSearchRequest,
+        request: Request,
+        db: Session = Depends(get_db),
+    ) -> SemanticSearchResponse:
+        """Natural-language movie search via sentence embeddings over plots (demo-only)."""
+        require_feature(request, "nl_search")
+        bundle, _ = _require_recommender(request)
+        enc_override = getattr(request.app.state, "nl_encoder_override", None)
+        use_st = getattr(request.app.state, "use_sentence_encoder", True)
+        rows, enc_used = semantic_search_movies(
+            db,
+            bundle,
+            payload.query,
+            limit=payload.limit,
+            use_sentence_encoder=use_st,
+            encoder_override=enc_override,
+        )
+        return SemanticSearchResponse(
+            status="demo-only",
+            query=payload.query,
+            encoder_used=enc_used,
+            items=[SemanticSearchItem(**r) for r in rows],
+        )
+
+    @app.post("/api/v1/group/recommendations", tags=["Features"])
+    def post_group_recommendations(
+        payload: GroupRecommendRequest,
+        request: Request,
+    ) -> dict[str, Any]:
+        """Group recommendations for 2–4 people comparing Average vs. Least-Misery (demo-only)."""
+        require_feature(request, "group_recs")
+        _, recommender = _require_recommender(request)
+        members = [
+            {"name": m.name, "ratings": [{"movie_id": r.movie_id, "rating": r.rating} for r in m.ratings]}
+            for m in payload.members
+        ]
+        return compute_group_recommendations(
+            recommender,
+            members,
+            genres=payload.genres or None,
+            min_year=payload.min_year,
+            max_year=payload.max_year,
+            n=payload.n,
+        )
+
+    @app.get("/api/v1/taste-profile", tags=["Features"])
+    def get_taste_profile(
+        request: Request,
+        user: User = Depends(get_current_user),
+        db: Session = Depends(get_db),
+    ) -> dict[str, Any]:
+        """User genre mix, favorite release eras, and older-vs-recent taste drift (demo-only)."""
+        require_feature(request, "taste_profile")
+        bundle, _ = _require_recommender(request)
+        rows = db.execute(
+            select(Rating, Movie)
+            .join(Movie, Rating.movie_id == Movie.movie_id)
+            .where(Rating.user_id == user.id)
+            .order_by(Rating.created_at.asc(), Rating.id.asc())
+        ).all()
+        items = [
+            (float(rt.rating), mv.year, split_pipe(mv.genres), float(rt.created_at.timestamp()))
+            for rt, mv in rows
+        ]
+        return compute_taste_profile(items, genre_vocab=bundle.genre_vocab)
+
+    @app.get("/api/v1/admin/models", tags=["Insights"])
+    def get_admin_models(request: Request) -> dict[str, Any]:
+        """Side-by-side verified model metrics & Holm-corrected Wilcoxon tests (evaluated)."""
+        require_feature(request, "admin_compare")
+        repo_root = Path(__file__).resolve().parents[2]
+        return load_admin_model_comparison(repo_root)
+
+    @app.get("/api/v1/recommendations/surprise", response_model=SurpriseMeResponse, tags=["Recommendations"])
+    def get_surprise_me(
+        request: Request,
+        genres: str | None = Query(default=None),
+        user: User = Depends(get_current_user),
+        db: Session = Depends(get_db),
+    ) -> SurpriseMeResponse:
+        """Return a relevant long-tail recommendation (feature: surprise_me, demo-only)."""
+        require_feature(request, "surprise_me")
+        _, recommender = _require_recommender(request)
+        r_rows = db.scalars(select(Rating).where(Rating.user_id == user.id)).all()
+        user_ratings = [{"movie_id": r.movie_id, "rating": float(r.rating)} for r in r_rows]
+        hidden_rows = db.scalars(
+            select(Feedback.movie_id).where(
+                and_(Feedback.user_id == user.id, Feedback.action.in_(("hide", "not_interested", "seen_it")))
+            )
+        ).all()
+        g_list = [g.strip() for g in genres.split(",") if g.strip()] if genres else None
+        picked = pick_surprise_movie(recommender, user_ratings, sorted({int(m) for m in hidden_rows}), genres=g_list)
+        if picked is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No suitable long-tail surprise movie found.")
+        return SurpriseMeResponse(
+            status=picked["status"],
+            long_tail_threshold_pop=picked["long_tail_threshold_pop"],
+            popularity_percentile=picked["popularity_percentile"],
+            item=RecommendationOut(
+                **{k: v for k, v in picked["item"].items() if k != "reasons"},
+                reasons=[ReasonOut(**r) for r in picked["item"]["reasons"]],
+            ),
+        )
 
     @app.get("/api/v1/model/info", response_model=ModelInfoResponse, tags=["Insights"])
     def get_model_info(request: Request) -> ModelInfoResponse:

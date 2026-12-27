@@ -14,8 +14,8 @@ T = TypeVar("T")
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 
-FEEDBACK_ACTIONS = ("hide", "not_interested", "like", "thumbs_up", "thumbs_down", "click")
-FeedbackAction = Literal["hide", "not_interested", "like", "thumbs_up", "thumbs_down", "click"]
+FEEDBACK_ACTIONS = ("hide", "not_interested", "seen_it", "like", "thumbs_up", "thumbs_down", "click")
+FeedbackAction = Literal["hide", "not_interested", "seen_it", "like", "thumbs_up", "thumbs_down", "click"]
 
 
 class PaginatedResponse(BaseModel, Generic[T]):
@@ -244,3 +244,61 @@ class TrendsResponse(BaseModel):
     genre_shrunk_means: list[dict[str, Any]] = Field(default_factory=list)
     top_rising_tags: list[dict[str, Any]] = Field(default_factory=list)
     top_falling_tags: list[dict[str, Any]] = Field(default_factory=list)
+    status: str = "evaluated"
+
+
+# --- Feature Flags & 9 Optional Features ---
+class FeatureFlagOut(BaseModel):
+    key: str
+    label: str
+    enabled: bool
+    status: Literal["evaluated", "demo-only"]
+    description: str
+
+
+class FeaturesResponse(BaseModel):
+    flags: list[FeatureFlagOut]
+
+
+class MoodPresetOut(BaseModel):
+    key: str
+    label: str
+    tags: list[str]
+    genres: list[str]
+
+
+class SemanticSearchRequest(BaseModel):
+    query: str = Field(..., min_length=2, max_length=240)
+    limit: int = Field(default=12, ge=1, le=50)
+
+
+class SemanticSearchItem(BaseModel):
+    movie: MovieCard
+    score: float
+
+
+class SemanticSearchResponse(BaseModel):
+    status: str
+    query: str
+    encoder_used: str
+    items: list[SemanticSearchItem]
+
+
+class GroupMemberInput(BaseModel):
+    name: str = Field(..., min_length=1, max_length=40)
+    ratings: list[RatingCreateRequest] = Field(default_factory=list, max_length=100)
+
+
+class GroupRecommendRequest(BaseModel):
+    members: list[GroupMemberInput] = Field(..., min_length=2, max_length=4)
+    n: int = Field(default=8, ge=1, le=30)
+    genres: list[str] = Field(default_factory=list, max_length=5)
+    min_year: int | None = Field(default=None, ge=1880, le=2100)
+    max_year: int | None = Field(default=None, ge=1880, le=2100)
+
+
+class SurpriseMeResponse(BaseModel):
+    status: str
+    long_tail_threshold_pop: float
+    popularity_percentile: float
+    item: RecommendationOut

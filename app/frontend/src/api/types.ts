@@ -105,10 +105,116 @@ export interface FeedbackResponse {
 export type FeedbackAction =
   | "hide"
   | "not_interested"
+  | "seen_it"
   | "like"
   | "thumbs_up"
   | "thumbs_down"
   | "click";
+
+export interface FeatureFlagOut {
+  key: string;
+  label: string;
+  enabled: boolean;
+  status: "evaluated" | "demo-only";
+  description: string;
+}
+
+export interface FeaturesResponse {
+  flags: FeatureFlagOut[];
+}
+
+export interface MoodPresetOut {
+  key: string;
+  label: string;
+  tags: string[];
+  genres: string[];
+}
+
+export interface SemanticSearchResponse {
+  status: "demo-only" | "evaluated";
+  query: string;
+  encoder_used: string;
+  items: Array<{ movie: MovieCard; score: number }>;
+}
+
+export interface GroupMemberItem {
+  rank: number;
+  movie_id: number;
+  title: string;
+  year: number | null;
+  genres: string[];
+  average_score: number;
+  least_misery_score: number;
+  fairness_spread: number;
+  member_scores: Record<string, number>;
+  train_pop: number;
+}
+
+export interface GroupRecommendResponse {
+  status: "demo-only";
+  members: string[];
+  average: GroupMemberItem[];
+  least_misery: GroupMemberItem[];
+  overlap_count: number;
+  avg_mean_spread: number;
+  least_misery_mean_spread: number;
+}
+
+export interface TasteProfileResponse {
+  status: "demo-only";
+  total_ratings: number;
+  mean_rating: number;
+  genre_mix: Array<{ genre: string; count: number; share_pct: number; liked_count: number }>;
+  favorite_eras: Array<{ decade: string; count: number; mean_rating: number }>;
+  drift_detector: {
+    method: string;
+    js_divergence: number;
+    year_shift: number;
+    drift_detected: boolean;
+    summary: string;
+    older_count: number;
+    recent_count: number;
+    older_top_genres: string[];
+    recent_top_genres: string[];
+  };
+}
+
+export interface AdminModelRow {
+  stage: string;
+  experiment: string;
+  model: string;
+  "ndcg@10": number;
+  ndcg_display: string;
+  "recall@10": number | null;
+  "recall@20": number | null;
+  "coverage@10": number | null;
+  "ild@10": number | null;
+  "novelty@10": number | null;
+  "gini@10": number | null;
+}
+
+export interface AdminModelComparisonResponse {
+  status: "evaluated";
+  protocol: string;
+  source: string;
+  models: AdminModelRow[];
+  pairwise_stats: Array<{
+    model_a: string;
+    model_b: string;
+    mean_diff: number;
+    ci_95_low: number;
+    ci_95_high: number;
+    p_holm: number;
+    significant_0_05: boolean;
+  }>;
+}
+
+export interface SurpriseMeResponse {
+  status: "demo-only";
+  long_tail_threshold_pop: number;
+  popularity_percentile: number;
+  item: RecommendationOut;
+}
 
 export interface ModelInfoResponse {
   bundle_version: string;

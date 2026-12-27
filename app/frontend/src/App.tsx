@@ -2,12 +2,16 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AboutPrivacyPage } from "./pages/AboutPrivacyPage";
+import { AdminModelsPage } from "./pages/AdminModelsPage";
 import { AuthPage } from "./pages/AuthPage";
+import { GroupPage } from "./pages/GroupPage";
 import { HomePage } from "./pages/HomePage";
 import { MovieDetailPage } from "./pages/MovieDetailPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { RatingsPage } from "./pages/RatingsPage";
 import { SearchPage } from "./pages/SearchPage";
+import { TasteProfilePage } from "./pages/TasteProfilePage";
+import { TrendsPage } from "./pages/TrendsPage";
 import { WatchlistPage } from "./pages/WatchlistPage";
 
 function Protected({ children }: { children: React.ReactNode }) {
@@ -28,10 +32,14 @@ export function AppRoutes() {
     <Routes>
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/about" element={<Layout><AboutPrivacyPage /></Layout>} />
+      <Route path="/trends" element={<Layout><TrendsPage /></Layout>} />
+      <Route path="/admin" element={<Layout><AdminModelsPage /></Layout>} />
+      <Route path="/group" element={<Layout><GroupPage /></Layout>} />
       <Route path="/" element={<Protected><HomePage /></Protected>} />
       <Route path="/onboarding" element={<Protected><OnboardingPage /></Protected>} />
       <Route path="/search" element={<Protected><SearchPage /></Protected>} />
       <Route path="/movies/:movieId" element={<Protected><MovieDetailPage /></Protected>} />
+      <Route path="/profile" element={<Protected><TasteProfilePage /></Protected>} />
       <Route path="/watchlist" element={<Protected><WatchlistPage /></Protected>} />
       <Route path="/ratings" element={<Protected><RatingsPage /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />

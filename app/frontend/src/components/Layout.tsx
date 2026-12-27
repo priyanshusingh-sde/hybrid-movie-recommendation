@@ -1,32 +1,41 @@
 import { useState, type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
+  Activity,
+  BarChart3,
   Bookmark,
   Film,
   Home,
   Info,
+  LayoutGrid,
   LogOut,
   Menu,
   Search,
   Sparkles,
   Star,
+  Users,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
-const NAV_ITEMS = [
-  { to: "/", label: "Home", icon: Home },
-  { to: "/search", label: "Search", icon: Search },
-  { to: "/onboarding", label: "Rate Starter", icon: Sparkles },
-  { to: "/watchlist", label: "Watchlist", icon: Bookmark },
-  { to: "/ratings", label: "My Ratings", icon: Star },
-  { to: "/about", label: "Privacy & About", icon: Info },
+const BASE_NAV_ITEMS = [
+  { to: "/", label: "Home", icon: Home, flag: null },
+  { to: "/search", label: "Search", icon: Search, flag: null },
+  { to: "/group", label: "Group", icon: Users, flag: "group_recs" },
+  { to: "/profile", label: "Profile", icon: Activity, flag: "taste_profile" },
+  { to: "/trends", label: "Trends", icon: BarChart3, flag: "trends_dashboard" },
+  { to: "/admin", label: "Models", icon: LayoutGrid, flag: "admin_compare" },
+  { to: "/watchlist", label: "Watchlist", icon: Bookmark, flag: null },
+  { to: "/ratings", label: "My Ratings", icon: Star, flag: null },
+  { to: "/about", label: "Privacy & About", icon: Info, flag: null },
+  { to: "/onboarding", label: "Starter", icon: Sparkles, flag: null },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { user, logout } = useAuth();
+  const { user, logout, isFeatureEnabled } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const NAV_ITEMS = BASE_NAV_ITEMS.filter((it) => !it.flag || isFeatureEnabled(it.flag));
 
   const handleLogout = () => {
     logout();
