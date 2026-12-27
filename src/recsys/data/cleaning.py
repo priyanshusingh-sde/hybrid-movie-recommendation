@@ -285,7 +285,7 @@ def clean_dataset(
 
     cleaned_titles: list[str] = []
     extracted_years: list[int | None] = []
-    for raw_t, existing_y in zip(movies["title"].fillna("").tolist(), movies["year"].tolist()):
+    for raw_t, existing_y in zip(movies["title"].fillna("").tolist(), movies["year"].tolist(), strict=True):
         ct, cy = clean_title_and_year(raw_t)
         cleaned_titles.append(ct)
         if cy is not None:
@@ -629,3 +629,35 @@ def clean_dataset(
         burst_info["n_burst_users"],
     )
     return summary
+
+
+class DataCleaner:
+    """Deterministic, leak-free cleaner converting interim Parquet to processed tables.
+
+    Never computes rating means, popularity counts, or scalers — those belong
+    strictly after splitting (Rule 1).
+    """
+
+    def __init__(self, dataset_cfg: DatasetConfig, cleaning_cfg: CleaningConfig) -> None:
+        self.dataset_cfg = dataset_cfg
+        self.cleaning_cfg = cleaning_cfg
+
+    def clean(
+        self,
+        *,
+        interim_dir: Path | None = None,
+        processed_dir: Path | None = None,
+        log_csv_path: Path | None = Path("reports/cleaning_log.csv"),
+        summary_json_path: Path | None = Path("reports/cleaning_summary.json"),
+        hashes_json_path: Path | None = Path("reports/cleaning_hashes.json"),
+    ) -> dict[str, Any]:
+        """Run all cleaning rules and return the summary dictionary with output hashes."""
+        return clean_dataset(
+            self.dataset_cfg,
+            self.cleaning_cfg,
+            interim_dir=interim_dir,
+            processed_dir=processed_dir,
+            log_csv_path=log_csv_path,
+            summary_json_path=summary_json_path,
+            hashes_json_path=hashes_json_path,
+        )

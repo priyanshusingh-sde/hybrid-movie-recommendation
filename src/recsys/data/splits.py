@@ -63,7 +63,7 @@ def _assign_splits(
     starts = np.concatenate(([0], change))
     ends = np.concatenate((change, [n_rows]))
 
-    for s, e in zip(starts, ends):
+    for s, e in zip(starts, ends, strict=True):
         n = int(e - s)
         n_train, n_val, _ = _compute_split_counts(n, train_ratio, val_ratio)
         labels[s : s + n_train] = 0
@@ -134,3 +134,19 @@ def split_dataset(
         genome_tags=bundle.genome_tags,
         links=bundle.links,
     )
+
+
+class DatasetSplitter:
+    """Applies the configured split protocol to a :class:`DatasetBundle`.
+
+    Enforces Rule 1 (training-window tag cutoffs) and Rule 3 (random split
+    allowed only when ``split_cfg.is_diagnostic_e6=True``).
+    """
+
+    def __init__(self, split_cfg: SplitConfig, *, relevant_threshold: float = 4.0) -> None:
+        self.split_cfg = split_cfg
+        self.relevant_threshold = float(relevant_threshold)
+
+    def split(self, bundle: DatasetBundle) -> SplitBundle:
+        """Partition ``bundle`` into leak-free train, validation, and test frames."""
+        return split_dataset(bundle, self.split_cfg, relevant_threshold=self.relevant_threshold)

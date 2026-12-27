@@ -22,9 +22,11 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "format_imdb_id": ("recsys.data.adapter", "format_imdb_id"),
     "ingest_to_parquet": ("recsys.data.adapter", "ingest_to_parquet"),
     "parse_timestamps_utc": ("recsys.data.adapter", "parse_timestamps_utc"),
+    "DataCleaner": ("recsys.data.cleaning", "DataCleaner"),
     "clean_dataset": ("recsys.data.cleaning", "clean_dataset"),
     "clean_title_and_year": ("recsys.data.cleaning", "clean_title_and_year"),
     "normalize_tag_text": ("recsys.data.cleaning", "normalize_tag_text"),
+    "DatasetLoader": ("recsys.data.loaders", "DatasetLoader"),
     "load_dataset": ("recsys.data.loaders", "load_dataset"),
     "DatasetBundle": ("recsys.data.schema", "DatasetBundle"),
     "SplitBundle": ("recsys.data.schema", "SplitBundle"),
@@ -35,6 +37,7 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "global_time_split": ("recsys.data.split_protocols", "global_time_split"),
     "primary_chronological_user_split": ("recsys.data.split_protocols", "primary_chronological_user_split"),
     "random_80_10_10_split": ("recsys.data.split_protocols", "random_80_10_10_split"),
+    "DatasetSplitter": ("recsys.data.splits", "DatasetSplitter"),
     "split_dataset": ("recsys.data.splits", "split_dataset"),
 }
 

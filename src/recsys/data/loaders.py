@@ -200,7 +200,7 @@ def _load_ml100k(config: DatasetConfig) -> DatasetBundle:
     genre_matrix = raw_items[list(ML100K_GENRES)].to_numpy(dtype=np.int8)
     genre_strings: list[str] = []
     for row in genre_matrix:
-        gs = [g for flag, g in zip(row, ML100K_GENRES) if flag == 1 and g != "unknown"]
+        gs = [g for flag, g in zip(row, ML100K_GENRES, strict=True) if flag == 1 and g != "unknown"]
         genre_strings.append("|".join(gs) if gs else "(no genres listed)")
     items = pd.DataFrame({
         "item_id": raw_items["item_id"].astype(np.int64),
@@ -342,3 +342,18 @@ def load_dataset(config: DatasetConfig) -> DatasetBundle:
     if config.format == "ml-20m":
         return _load_ml20m(config)
     raise ValueError(f"Unsupported dataset format: {config.format}")
+
+
+class DatasetLoader:
+    """Config-driven loader returning a normalized :class:`DatasetBundle`.
+
+    Wraps dataset-specific adapters (ML-100K, ML-1M, ML-20M) behind one class
+    so pipeline stages stay independent of raw file formats.
+    """
+
+    def __init__(self, config: DatasetConfig) -> None:
+        self.config = config
+
+    def load(self) -> DatasetBundle:
+        """Read, normalize, and return the configured dataset bundle."""
+        return load_dataset(self.config)
