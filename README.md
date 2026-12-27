@@ -20,6 +20,45 @@ MovieLens 20M, **9,801** sampled evaluation users (from `10,000` seeded users, `
 > **Note on metrics:** Ranking quality is measured with **NDCG@10** and **hit rate (HR@10)**. **Binary accuracy is not reported**, because almost all movies are negatives for any user across a 27,278-movie catalogue.
 > **Statistical significance status:** Completed (paired two-sided Wilcoxon signed-rank + 2,000-bootstrap 95% CIs + Holm-Bonferroni correction across 14 pairs in [capstone_analysis_results.md](reports/capstone_analysis_results.md): `E9` vs `E7a` `Δ = +0.02358`, `p_holm = 1.60e-73`; `13/14` significant at `p_holm < 0.05`). *(The preliminary table above matches the pre-final-refit `test_s10k` benchmark; see [FINAL_REPORT.md](reports/FINAL_REPORT.md) for cross-dataset `RQ4` and final-refit numbers.)*
 
+## Class Structure & Architecture
+
+```text
+src/recsys/
+├── data/
+│   ├── schema.py          DatasetBundle, SplitBundle
+│   ├── loaders.py         DatasetLoader (ML-100K, ML-1M, ML-20M)
+│   ├── cleaning.py        DataCleaner (deterministic, leak-free)
+│   ├── splits.py          DatasetSplitter (per-user chrono 70/10/20 + E6 guard)
+│   └── adapter.py         ValidationReport, chunked UTC Parquet ingestion
+├── features/
+│   ├── content.py         ContentFeatures, Genre/TF-IDF/LLR/Genome/Sentence builders
+│   └── wikipedia.py       RateLimiter, PoliteHttpClient, WikiCache, WikipediaCollector
+├── models/
+│   ├── base.py            BaseRecommender(ABC) (alias: BaseScorer for pickle compat)
+│   ├── non_personalized.py _ItemVectorRecommender + E1 baselines
+│   ├── baselines.py       RandomScorer, PopularityScorer, ContentCosineScorer, ItemKNNBaseline
+│   ├── cf.py              ItemKNNAdjustedCosine, UserKNNPearson, BiasedMFSGD, BPRMFScorer, ImplicitALSScorer, EASEScorer
+│   ├── content_profiles.py ProfileMeanCenteredScorer, ProfileRecencyScorer, ProfileMultiInterestKMeansScorer
+│   ├── extra_signals.py   CoRatingGraphScorer, GenreJaccardScorer, DemographicSimilarityScorer, TrainTagTFIDFScorer, GenomeAblationScorer
+│   └── candidates.py      ScorerSlot, CandidateGenerator
+├── fusion/
+│   ├── base.py            Stage2Ranker(ABC)
+│   ├── features.py        TrainStats, ScoreNormalizer
+│   ├── stage2.py          LinearBlendFusion, RRFFusion, LogisticStacker, AdaptiveHistoryWeightFusion
+│   ├── lgbm_ranker.py     LGBMLambdaRanker
+│   ├── mlp_ranker.py      MetaFeatureScaler, MLPRankerNet, PyTorchMLPRanker
+│   └── confidence.py      HMM cold-start scorers, ConfidenceGatedFusion
+├── eval/
+│   └── protocol.py        EvalReport, FullCatalogEvaluator
+└── serve/
+    ├── bundle.py          ServingBundle (SHA-256 verified artifact loader)
+    └── recommender.py     RecommendationFilters, RecommendationReason, RecommendedItem, OnlineRecommender
+
+app/frontend/src/
+├── api/client.ts          RecommendationsCache (TTL-bounded, cleared on mutations)
+└── hooks/useToast.ts      Reusable toast + async Undo notification hook
+```
+
 ## Key Reports
 - [Data Validation (30/30 passed)](reports/data_validation.md)
 - [Cleaning Log (deterministic SHA-256)](reports/cleaning_log.csv)
