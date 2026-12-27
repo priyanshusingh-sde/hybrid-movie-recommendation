@@ -21,11 +21,10 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
 from scipy import sparse
@@ -377,7 +376,7 @@ def export_serving_bundle(
     manifest: dict[str, Any] = {
         "bundle_version": bundle_version,
         "dataset_name": dataset_name,
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "n_items": n_items,
         "n_users_trained": int(train_stats.n_users),
         "relevant_threshold": float(relevant_threshold),
@@ -443,7 +442,7 @@ def load_serving_bundle(
     n_items = int(manifest["n_items"])
     m_ids = movies_df["movie_id"].to_numpy(dtype=np.int32)
     m_idxs = movies_df["movie_idx"].to_numpy(dtype=np.int32)
-    movie_id_to_idx = {int(mid): int(ix) for mid, ix in zip(m_ids.tolist(), m_idxs.tolist())}
+    movie_id_to_idx = {int(mid): int(ix) for mid, ix in zip(m_ids.tolist(), m_idxs.tolist(), strict=True)}
     idx_to_movie_id = np.full(n_items, -1, dtype=np.int32)
     idx_to_movie_id[m_idxs] = m_ids
 
