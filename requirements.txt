@@ -32,3 +32,8 @@ shap==0.54.1
 # Demo backend API
 fastapi==0.168.5
 uvicorn==0.58.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+httpx==0.29.0
