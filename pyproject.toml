@@ -37,3 +37,20 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-v"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "app", "tests", "scripts"]
+exclude = ["notebooks", "artifacts", "data", "app/frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+"app/backend/main.py" = ["B008"]
+"app/backend/routers/*" = ["B008"]
+"app/backend/security.py" = ["B008"]
+"app/backend/features.py" = ["B008"]
