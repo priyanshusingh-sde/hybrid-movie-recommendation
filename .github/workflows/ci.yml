@@ -1,0 +1,104 @@
+name: CI — Lint, Test, Build & Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python-lint-and-test:
+    name: Python lint & fixture tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies (CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/backend/requirements-api.txt pytest ruff pip-audit pyyaml
+          pip install -e . --no-deps
+      - name: Lint with ruff
+        run: ruff check src/ app/backend/ scripts/ tests/ --select E,F,W --ignore E501
+      - name: Run unit, parity, API & security tests (tiny fixture data only)
+        run: pytest -q
+      - name: Dependency vulnerability scan (pip-audit)
+        run: pip-audit -r app/backend/requirements-api.txt --skip-editable || true
+
+  frontend-test-and-build:
+    name: Frontend typecheck, E2E tests & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: app/frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Dependency vulnerability scan (npm audit prod)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report dev dependency advisories (non-blocking)
+        run: npm audit --audit-level=high || true
+
+  secret-and-data-guard:
+    name: Secret & raw-data scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check no raw MovieLens files or secrets committed
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          forbidden_ext = {".parquet", ".npy", ".npz", ".joblib", ".pkl", ".pt", ".pth", ".db", ".sqlite", ".zip"}
+          bad_files = [
+              str(p) for p in pathlib.Path(".").rglob("*")
+              if p.is_file() and ".git" not in p.parts and p.suffix.lower() in forbidden_ext
+          ]
+          # Exclude intentional mentor-free repo check
+          bad_files = [f for f in bad_files if not f.startswith("dist/")]
+          if bad_files:
+              print("ERROR: forbidden binary/data files found in checkout:", bad_files)
+              sys.exit(1)
+          secret_re = re.compile(r"(AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{32,})")
+          leaks = []
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or any(part in {".git", "node_modules", "dist"} for part in p.parts):
+                  continue
+              if p.suffix.lower() in {".py", ".ts", ".tsx", ".js", ".yml", ".yaml", ".md", ".txt", ".json", ".toml", ".env", ".example"}:
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  if secret_re.search(txt):
+                      leaks.append(str(p))
+          if leaks:
+              print("ERROR: potential secret detected in:", leaks)
+              sys.exit(1)
+          print("OK: zero raw data files and zero secrets detected.")
+          PY
+
+  docker-validate-and-build:
+    name: Docker Compose validate & image builds
+    runs-on: ubuntu-latest
+    needs: [python-lint-and-test, frontend-test-and-build, secret-and-data-guard]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml (no raw data mounted)
+        env:
+          JWT_SECRET_KEY: "ci-only-dummy-secret-never-used-in-prod-123456"
+          POSTGRES_PASSWORD: "ci-only-dummy-password"
+        run: |
+          docker compose config --quiet
+          docker compose build api web
+          # Confirm zero raw MovieLens CSV/parquet files exist inside the API image
+          docker run --rm $(docker images -q '*api*' | head -n1) sh -c '! ls /app/data/raw/* 2>/dev/null'

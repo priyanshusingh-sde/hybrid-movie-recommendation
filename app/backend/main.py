@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.backend.db import Base, get_db, make_engine, make_session_factory
 from app.backend.errors import register_error_handlers
 from app.backend.features import require_feature
+from app.backend.logging_mw import RequestLoggingMiddleware
 from app.backend.models import Feedback, Movie, Rating, RecommendationLog, User, WatchlistItem
 from app.backend.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
 from app.backend.schemas import (
@@ -203,6 +204,7 @@ def create_app(
         default_limit=cfg.rate_limit_per_minute,
         auth_limit=cfg.auth_rate_limit_per_minute,
     )
+    app.add_middleware(RequestLoggingMiddleware)
 
     # ------------------------------------------------------------------
     # Health

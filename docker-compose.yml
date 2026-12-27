@@ -1,0 +1,81 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hmr}
+      POSTGRES_USER: ${POSTGRES_USER:-hmr_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hmr_user} -d ${POSTGRES_DB:-hmr}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: app/backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hmr_user}:${POSTGRES_PASSWORD:-change-me-in-env}@db:5432/${POSTGRES_DB:-hmr}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env before running docker compose up}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      SERVE_BUNDLE_DIR: /app/artifacts/serve/${SERVE_BUNDLE_NAME:-ml-20m_v1.0.0}
+      OVERVIEWS_PARQUET: /app/artifacts/serve/${SERVE_BUNDLE_NAME:-ml-20m_v1.0.0}/movie_overviews.parquet
+      EDA_STATS_JSON: /app/reports/eda_stats.json
+      AUTO_SEED_MOVIES: ${AUTO_SEED_MOVIES:-true}
+      REQUIRE_NO_DEMOGRAPHICS: ${REQUIRE_NO_DEMOGRAPHICS:-true}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-30}
+      FEATURE_FEEDBACK_V2: ${FEATURE_FEEDBACK_V2:-true}
+      FEATURE_DISCOVERY_SLIDER: ${FEATURE_DISCOVERY_SLIDER:-true}
+      FEATURE_MOOD_FILTERS: ${FEATURE_MOOD_FILTERS:-true}
+      FEATURE_NL_SEARCH: ${FEATURE_NL_SEARCH:-true}
+      FEATURE_GROUP_RECS: ${FEATURE_GROUP_RECS:-true}
+      FEATURE_TASTE_PROFILE: ${FEATURE_TASTE_PROFILE:-true}
+      FEATURE_TRENDS_DASHBOARD: ${FEATURE_TRENDS_DASHBOARD:-true}
+      FEATURE_ADMIN_COMPARE: ${FEATURE_ADMIN_COMPARE:-true}
+      FEATURE_SURPRISE_ME: ${FEATURE_SURPRISE_ME:-true}
+    volumes:
+      # Mount pre-exported versioned model bundle read-only (zero raw MovieLens data!)
+      - ./artifacts/serve:/app/artifacts/serve:ro
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  web:
+    build:
+      context: .
+      dockerfile: app/frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  pgdata:

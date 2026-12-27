@@ -1,0 +1,52 @@
+# Never ship raw MovieLens files, secrets, or local databases inside Docker images!
+.git
+.github
+.gitignore
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Raw & processed datasets (NEVER baked into images)
+data/
+*.csv
+*.csv.zip
+*.zip
+*.dat
+*.parquet
+*.feather
+*.npz
+*.npy
+
+# Trained artifacts & caches (mount serving bundle read-only at runtime!)
+artifacts/
+models/
+outputs/
+mlruns/
+dist/
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+
+# Dev / Python / Node caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+app/frontend/node_modules/
+app/frontend/dist/
+notebooks/
+reports/figures/
+tests/
+*.tsbuildinfo
