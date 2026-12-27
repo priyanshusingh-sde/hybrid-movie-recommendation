@@ -42,6 +42,7 @@ def _aggregate_tags_by_item(
     for idx, tag in zip(
         train_tags["item_idx"].to_numpy(dtype=np.int64),
         train_tags["tag"].astype(str).tolist(),
+        strict=True,
     ):
         cleaned = tag.strip().lower()
         if cleaned:
@@ -62,7 +63,7 @@ def _build_item_documents(split: SplitBundle, *, include_tags: bool = True) -> l
         if include_tags
         else [""] * split.n_items
     )
-    return [f"{t} {g} {tg}".strip() for t, g, tg in zip(titles, genres, tag_docs)]
+    return [f"{t} {g} {tg}".strip() for t, g, tg in zip(titles, genres, tag_docs, strict=True)]
 
 
 def _dunning_signed_llr(

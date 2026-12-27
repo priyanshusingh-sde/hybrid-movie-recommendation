@@ -2,8 +2,8 @@
 
 from recsys.features.content import (
     ContentFeatures,
-    GenreFeatureBuilder,
     GenomeFeatureBuilder,
+    GenreFeatureBuilder,
     LogLikelihoodFeatureBuilder,
     SentenceEmbeddingBuilder,
     TfidfContentBuilder,

@@ -264,7 +264,7 @@ def encode_llr_word2vec(
     signed_llr = _dunning_signed_llr(k11, k12, k21, k22)
     token_weights = {
         tok: float(np.log1p(max(0.0, w)))
-        for tok, w in zip(vocab_names.tolist(), signed_llr.tolist())
+        for tok, w in zip(vocab_names.tolist(), signed_llr.tolist(), strict=True)
     }
 
     # Tokenize train-visible texts only for Word2Vec training (Rule 1)

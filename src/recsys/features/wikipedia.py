@@ -390,12 +390,16 @@ def fetch_wikipedia_pages_batch(
             norm_map = {n["from"]: n["to"] for n in query_obj.get("normalized", [])}
             redir_map = {r["from"]: r["to"] for r in query_obj.get("redirects", [])}
 
-            def _resolve(t: str) -> str:
-                cur = norm_map.get(t, t)
+            def _resolve(
+                t: str,
+                _norm_map: dict[str, str] = norm_map,
+                _redir_map: dict[str, str] = redir_map,
+            ) -> str:
+                cur = _norm_map.get(t, t)
                 seen = set()
-                while cur in redir_map and cur not in seen:
+                while cur in _redir_map and cur not in seen:
                     seen.add(cur)
-                    cur = redir_map[cur]
+                    cur = _redir_map[cur]
                 return cur
 
             pages_by_title: dict[str, dict[str, Any]] = {}
@@ -533,7 +537,7 @@ def collect_movie_overviews(
         failure_reasons: dict[str, int] = {}
         plot_cnt = lead_cnt = fallback_cnt = matched_cnt = overview_cnt = 0
 
-        for row, mrec in zip(movies.itertuples(index=False), match_records):
+        for row, mrec in zip(movies.itertuples(index=False), match_records, strict=True):
             mid = int(row.movie_id)
             midx = int(row.movie_idx)
             iid = str(row.imdb_id) if pd.notna(row.imdb_id) and str(row.imdb_id).strip() else None
@@ -663,7 +667,7 @@ def collect_movie_overviews(
         "",
         f"- **Scope:** `{stats.total_movies:,}` movies" + (f" (limited run: `--limit {limit}`)" if limit else " (full catalog)"),
         f"- **License / Attribution:** `{WIKI_LICENSE}` (`source_url`, `revision_id`, `license` stored per row)",
-        f"- **TMDb text used:** **No** (`tmdb_text_used: false`)",
+        "- **TMDb text used:** **No** (`tmdb_text_used: false`)",
         f"- **Cache (resumable):** `{c_path}`",
         f"- **Elapsed:** `{elapsed:.2f}s`",
         "",
@@ -703,6 +707,23 @@ def collect_movie_overviews(
         dataset_cfg.name, matched_cnt, stats.total_movies, match_rate, plot_cnt, lead_cnt, fallback_cnt, elapsed,
     )
     return out_df, stats
+
+
+class WikipediaCollector:
+    """Polite, cached English Wikipedia plot collector keyed by Wikidata P345 IMDb IDs.
+
+    Wraps :func:`collect_movie_overviews` behind a reusable object configured once
+    for a dataset so pipelines compose data collection cleanly without global state.
+    """
+
+    def __init__(self, dataset_cfg: DatasetConfig, **default_kwargs: Any) -> None:
+        self.dataset_cfg = dataset_cfg
+        self.default_kwargs = default_kwargs
+
+    def collect(self, **overrides: Any) -> tuple[pd.DataFrame, CollectionStats]:
+        """Run or resume overview collection, returning ``(overviews_df, stats)``."""
+        params = {**self.default_kwargs, **overrides}
+        return collect_movie_overviews(self.dataset_cfg, **params)
 
 
 def main() -> int:
