@@ -9,15 +9,9 @@
 from __future__ import annotations
 
 import json
-import math
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
-
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import and_, delete, func, or_, select, text
-from sqlalchemy.orm import Session
 
 from app.backend.db import Base, get_db, make_engine, make_session_factory
 from app.backend.errors import register_error_handlers
@@ -83,6 +77,11 @@ from app.backend.services_features import (
     semantic_search_movies,
 )
 from app.backend.settings import Settings, get_settings
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import and_, delete, func, or_, select, text
+from sqlalchemy.orm import Session
+
 from recsys.logger import get_logger
 from recsys.serve import OnlineRecommender, RecommendationFilters, ServingBundle, load_serving_bundle
 
@@ -294,7 +293,7 @@ def create_app(
         if existing_cnt == 0:
             starters = db.scalars(select(Movie).order_by(Movie.train_pop.desc()).limit(10)).all()
             sample_scores = [5.0, 4.5, 5.0, 4.0, 4.5, 3.5, 4.5, 2.5, 4.0, 5.0]
-            for mv, sc in zip(starters, sample_scores):
+            for mv, sc in zip(starters, sample_scores, strict=False):
                 db.add(Rating(user_id=user.id, movie_id=mv.movie_id, rating=sc))
             db.commit()
         token, ttl = create_access_token(user.id, request.app.state.settings)

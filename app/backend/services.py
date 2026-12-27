@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+from app.backend.models import Movie
+from app.backend.schemas import MovieCard, SimilarMovieItem, TrendsResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.backend.models import Movie
-from app.backend.schemas import MovieCard, SimilarMovieItem, TrendsResponse
 from recsys.logger import get_logger
 from recsys.serve import ServingBundle
 

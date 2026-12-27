@@ -41,7 +41,6 @@ from recsys.fusion.stage2 import (
     LogisticStacker,
     RRFFusion,
     evaluate_candidate_predictions,
-    fast_ndcg_at_10_from_candidates,
     fit_linear_blend_ndcg,
     fit_linear_blend_rmse,
     yang_et_al_style_blend,
@@ -287,6 +286,7 @@ def run_prototype_pipeline(
             split.val["user_idx"].to_numpy(dtype=np.int32),
             split.val["item_idx"].to_numpy(dtype=np.int32),
             split.val["rating"].to_numpy(dtype=np.float32),
+            strict=True,
         )
     }
     emb_dense = tfidf_feats.matrix.toarray().astype(np.float32)
@@ -308,7 +308,7 @@ def run_prototype_pipeline(
 
     # --- Fit Stage 2 models ---
     fit_ratings = np.array(
-        [val_lookup.get((int(uu), int(ii)), np.nan) for uu, ii in zip(fit_df["user_idx"].to_numpy(dtype=np.int32), fit_df["item_idx"].to_numpy(dtype=np.int32))],
+        [val_lookup.get((int(uu), int(ii)), np.nan) for uu, ii in zip(fit_df["user_idx"].to_numpy(dtype=np.int32), fit_df["item_idx"].to_numpy(dtype=np.int32), strict=True)],
         dtype=np.float32,
     )
     m_e6a, _ = fit_linear_blend_rmse(fit_df, fit_ratings, cand_names)
@@ -407,7 +407,7 @@ def run_prototype_pipeline(
         (rep_dir / "ml100k_v01_results.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
         lines = [
-            f"# ML-100K Prototype v0.1 Results (WBS 8.1–8.3)",
+            "# ML-100K Prototype v0.1 Results (WBS 8.1–8.3)",
             "",
             f"> **Command:** `python -m recsys.prototype --config configs/ml100k.yaml` | **Seed:** `{use_seed}` | **Elapsed:** `{payload['elapsed_s']}s`",
             f"> **Protocol:** per-user chronological `70/10/20`, full-catalogue unseen ranking, `relevant = rating >= {cfg.eval.relevant_threshold}` (`{len(split.train):,}` train / `{len(split.val):,}` val / `{len(split.test):,}` test).",

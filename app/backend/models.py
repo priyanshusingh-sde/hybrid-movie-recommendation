@@ -7,8 +7,9 @@ and ``recommendation_logs``.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
+from app.backend.db import Base
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -23,11 +24,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.backend.db import Base
-
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class User(Base):

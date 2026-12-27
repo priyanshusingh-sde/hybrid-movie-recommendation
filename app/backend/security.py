@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import jwt
+from app.backend.db import get_db
+from app.backend.models import User
+from app.backend.settings import Settings
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-
-from app.backend.db import get_db
-from app.backend.models import User
-from app.backend.settings import Settings
 
 _ph = PasswordHasher()
 _bearer = HTTPBearer(auto_error=False)
@@ -32,7 +31,7 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def create_access_token(user_id: int, settings: Settings, *, expires_minutes: int | None = None) -> tuple[str, int]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     ttl_min = int(expires_minutes if expires_minutes is not None else settings.jwt_expire_minutes)
     exp = now + timedelta(minutes=ttl_min)
     payload: dict[str, Any] = {

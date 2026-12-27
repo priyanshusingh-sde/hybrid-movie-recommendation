@@ -10,11 +10,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from app.backend.models import Movie
+from app.backend.services import movie_to_card
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.backend.models import Movie
-from app.backend.services import movie_to_card, split_pipe
 from recsys.logger import get_logger
 from recsys.serve import OnlineRecommender, RecommendationFilters, ServingBundle
 

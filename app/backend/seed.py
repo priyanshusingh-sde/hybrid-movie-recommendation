@@ -5,13 +5,13 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from sqlalchemy import select
-
 from app.backend.db import Base, make_engine, make_session_factory
 from app.backend.models import User
 from app.backend.security import hash_password
 from app.backend.services import seed_movies_if_empty
 from app.backend.settings import get_settings
+from sqlalchemy import select
+
 from recsys.logger import get_logger
 from recsys.serve import load_serving_bundle
 

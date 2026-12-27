@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.backend.features import FeatureFlags
+
 from recsys.logger import get_logger
 
 logger = get_logger("app.backend.settings")
